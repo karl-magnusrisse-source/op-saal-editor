@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OP-Saal Editor</title>
+<title>OP-Saal Editor – Version 1.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -55,10 +55,10 @@
   .saalbar label.off{opacity:.5;background:var(--surface-2)}
   .hint{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-faint);margin-bottom:8px}
 
-  .board-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:8px}
+  .board-scroll{overflow:auto;max-height:calc(100vh - 128px);-webkit-overflow-scrolling:touch;padding-bottom:8px}
   .board{display:grid;min-width:760px}
-  .colhead{padding:9px 11px 10px;border-bottom:2px solid var(--accent);background:var(--surface);border-top-left-radius:10px;border-top-right-radius:10px;position:relative}
-  .colhead.axis-h{background:transparent;border-bottom:2px solid var(--line)}
+  .colhead{padding:9px 11px 10px;border-bottom:2px solid var(--accent);background:var(--surface);border-top-left-radius:10px;border-top-right-radius:10px;position:sticky;top:0;z-index:20}
+  .colhead.axis-h{background:var(--paper);border-bottom:2px solid var(--line);z-index:21}
   .colhead .saal{font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;letter-spacing:.04em;color:#fff;background:var(--accent);padding:2px 7px;border-radius:5px}
   .colhead .fach{font-family:"Archivo",sans-serif;font-weight:700;font-size:13.5px;margin-top:6px;line-height:1.15;letter-spacing:-.01em}
   .colhead.editable{cursor:pointer}
@@ -66,6 +66,8 @@
   .colhead .addblk{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--teal-700);font-size:15px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center}
   body[data-mode=edit] .colhead .addblk{display:flex}
   .colhead .addblk:hover{background:var(--teal-900);color:#fff;border-color:var(--teal-900)}
+  /* OP block: always left-align */
+  .blk.routine .nm,.blk.routine .t,.blk.routine .sub{text-align:left}
 
   .track{position:relative;background:var(--surface);background-image:repeating-linear-gradient(to bottom,var(--line-soft) 0,var(--line-soft) 1px,transparent 1px,transparent var(--hour-px));border-left:1px solid var(--line-soft)}
   .axis{position:sticky;left:0;z-index:4;background:var(--paper)}
@@ -86,10 +88,11 @@
   .blk.pause .nm{font-weight:500;color:var(--ink-faint);font-style:italic;margin-top:0}
   .blk.routine{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent)}
   .blk.routine .sub{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--ink-faint);margin-top:3px;line-height:1.3}
-  .blk.case,.blk.train{background:var(--accent-tint);border:1px solid var(--accent-bd);border-left:5px solid var(--accent);box-shadow:0 1px 2px rgba(12,59,58,.07);display:flex;flex-direction:column}
+  .blk.case,.blk.train{background:var(--accent-tint);border:1px solid var(--accent-bd);border-left:5px solid var(--accent);box-shadow:0 1px 2px rgba(12,59,58,.07)}
+  .blk.case,.blk.train,.blk.routine{display:flex;flex-direction:column}
   .blk.case .eb,.blk.train .eb{font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-top:3px}
-  .blk.case .nm,.blk.train .nm{font-family:"Archivo",sans-serif;font-weight:700;font-size:12.5px;letter-spacing:-.01em;margin-top:3px}
-  .blk.case .sub,.blk.train .sub{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--ink-soft);margin-top:4px}
+  .blk.case .nm,.blk.train .nm,.blk.routine .nm{font-family:"Archivo",sans-serif;font-weight:700;font-size:12.5px;letter-spacing:-.01em;margin-top:3px}
+  .blk.case .sub,.blk.train .sub,.blk.routine .sub{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--ink-soft);margin-top:4px}
   .blk .hint2{margin-top:auto;font-family:"IBM Plex Mono",monospace;font-size:9.5px;color:var(--ink-faint);padding-top:6px}
   .blk.clickable{cursor:pointer}
   body[data-mode=edit] .blk{cursor:grab}
@@ -106,12 +109,12 @@
   .track.drop-target{box-shadow:inset 0 0 0 2px var(--teal-500);background-color:rgba(46,139,132,.05)}
 
   .inspector{width:340px;max-width:50vw;flex-shrink:0;border-left:1px solid var(--line);background:var(--surface);min-height:calc(100vh - 150px);display:none;overflow-y:auto}
-  body[data-mode=edit] .inspector{display:block}
+  body[data-insp-open] .inspector{display:block}
   /* Breiter Bearbeitungsbereich bei Lehrfall/OP/Fortbildung – maximal halber Bildschirm */
-  body[data-mode=edit][data-edit-wide] .inspector{width:50vw;max-width:50vw}
+  body[data-edit-wide] .inspector{width:50vw;max-width:50vw}
 
   /* ====== Fall-Editor (breit, sortiert) ====== */
-  .ed-head{position:sticky;top:0;background:var(--teal-900);color:#fff;padding:14px 20px;z-index:3}
+  .ed-head{position:sticky;top:0;background:var(--ed-acc,var(--teal-900));color:#fff;padding:14px 20px;z-index:3;transition:background .25s}
   .ed-head .k{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-500)}
   .ed-head .ti{font-family:"Archivo",sans-serif;font-weight:800;font-size:18px;margin-top:3px;letter-spacing:-.01em;line-height:1.15}
   .ed-body{padding:16px 20px 48px}
@@ -238,7 +241,7 @@
   .link-toggle:hover{background:var(--surface-2)}
   .link-toggle.on{background:var(--teal-700);border-color:var(--teal-700);color:#fff;filter:saturate(1.1)}
   .blk.linked{box-shadow:inset 3px 0 0 var(--teal-500)}
-  .kontext-chip{display:inline-block;margin-top:3px;font-family:"IBM Plex Mono",monospace;font-size:9.5px;font-weight:600;letter-spacing:.04em;color:#2E6FA6;background:rgba(46,111,166,.12);border:1px solid rgba(46,111,166,.32);border-radius:6px;padding:1px 6px}
+  /* kontext-chip: see .blk-corner section below */
   .info-warn{display:flex;gap:10px;align-items:flex-start;background:rgba(46,111,166,.10);border:1px solid rgba(46,111,166,.32);border-radius:12px;padding:12px 15px;margin-bottom:16px;font-size:13.4px;line-height:1.5;color:var(--ink)}
   .info-warn .ico{font-size:16px;line-height:1.2}
   .info-warn b{color:#2E6FA6}
@@ -288,6 +291,111 @@
   body[data-theme=dark] .blk.prep,body[data-theme=dark] .blk.turn{background:repeating-linear-gradient(45deg,#1c2926 0 5px,#23322f 5px 10px);border-color:var(--line);color:var(--ink-soft)}
   body[data-theme=dark] .blk.maint{background:repeating-linear-gradient(45deg,#1b2832 0 6px,#22303b 6px 12px);border-color:#33424f;color:var(--ink-soft)}
   body[data-theme=dark] .blk.pause{background:var(--surface-2)}
+  /* Dark mode: block text must be light on dark accent backgrounds */
+  body[data-theme=dark] .blk.case .t,body[data-theme=dark] .blk.case .nm,body[data-theme=dark] .blk.case .sub,body[data-theme=dark] .blk.case .eb,body[data-theme=dark] .blk.case .hint2,body[data-theme=dark] .blk.routine .t,body[data-theme=dark] .blk.routine .nm,body[data-theme=dark] .blk.routine .sub,body[data-theme=dark] .blk.train .t,body[data-theme=dark] .blk.train .nm,body[data-theme=dark] .blk.train .sub,body[data-theme=dark] .blk.train .hint2{color:var(--ink)!important}
+  /* Left-align block text in all modes */
+  .blk .t,.blk .nm,.blk .sub,.blk .eb{text-align:left}
+  /* Allergy / Hinweis corner badges – top-right, always visible */
+  .blk-corner{position:absolute;top:4px;right:5px;display:flex;flex-direction:row;gap:3px;z-index:2;pointer-events:none;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+  .allergy-chip{font-family:"IBM Plex Mono",monospace;font-size:8px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--red)!important;background:#FBEFF1;border:1px solid #E1B9BE;border-radius:5px;padding:2px 5px;white-space:nowrap;margin:0}
+  .kontext-chip{font-family:"IBM Plex Mono",monospace;font-size:8px;font-weight:700;color:#2E6FA6!important;background:rgba(46,111,166,.12);border:1px solid rgba(46,111,166,.32);border-radius:5px;padding:2px 5px;white-space:nowrap;margin:0}
+
+  /* Quick-status bar (Absagen / Außerplanmäßig) */
+  .quick-status{display:flex;gap:8px;margin:8px 0 12px;padding:8px 12px;background:var(--surface-2);border-radius:9px;border:1px solid var(--line-soft)}
+  .qs-btn{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;padding:5px 11px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer;color:var(--ink-soft);transition:background .15s,color .15s,border-color .15s}
+  .qs-btn:hover{background:var(--surface);color:var(--ink)}
+  .qs-btn.act{background:#FBEFF1;color:var(--red);border-color:#E1B9BE;font-weight:700}
+  /* Inspector resize handle */
+  .inspector{position:relative}
+  .insp-resize-handle{width:6px;cursor:col-resize;background:transparent;flex-shrink:0;align-self:stretch;position:relative;display:none}
+  body[data-insp-open] .insp-resize-handle{display:block}
+  .insp-resize-handle::after{content:"";position:absolute;left:2px;top:30%;bottom:30%;width:2px;border-radius:2px;background:var(--line);transition:background .15s}
+  .insp-resize-handle:hover::after,.insp-resize-handle.dragging::after{background:var(--teal-500)}
+
+  /* Labor Kategorien in der Detailansicht */
+  .lab-cat{font-family:"IBM Plex Mono",monospace;font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-700)}
+  .lab-cat-block{background:var(--surface-2);border:1px solid var(--line-soft);border-radius:10px;padding:10px 14px;margin-bottom:10px}
+  .lab-cat-hd{font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-700);margin-bottom:6px}
+  .lab-cat-body{font-size:13px;color:var(--ink);line-height:1.5;white-space:pre-wrap}
+  /* Analog clock picker */
+  .clock-popup{position:fixed;z-index:500;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-lg);padding:14px;width:252px;user-select:none;display:none}
+  .clk-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .clk-t{font-family:"Archivo",sans-serif;font-weight:800;font-size:28px;letter-spacing:-.02em;color:var(--ink)}
+  .clk-mode-btns{display:flex;gap:4px}
+  .clk-mb{font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:600;padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:transparent;cursor:pointer;color:var(--ink-faint)}
+  .clk-mb.act{background:var(--teal-900);color:#E9F2F0;border-color:var(--teal-900)}
+  .clk-svg{display:block;margin:0 auto}
+  .clk-bg{fill:var(--surface-2);stroke:var(--line);stroke-width:1}
+  .clk-hand{stroke:var(--accent,#2E7D9A);stroke-width:2.5;stroke-linecap:round}
+  .clk-center{fill:var(--accent,#2E7D9A)}
+  .clk-sel-bg{fill:var(--accent,#2E7D9A);opacity:.2}
+  .clk-ft{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+  .time-btn{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);cursor:pointer;color:var(--ink);text-align:center;transition:border-color .15s,background .15s}
+  .time-btn:hover{border-color:var(--teal-500);background:var(--surface)}
+  /* Modal top tabs */
+  .m-top-tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:var(--surface);padding:0 20px;flex-shrink:0}
+  .m-top-tabs button{font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:10px 14px;border:none;background:transparent;cursor:pointer;color:var(--ink-faint);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s,border-color .15s;white-space:nowrap}
+  .m-top-tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+  .m-tab-pan{display:none;padding:20px 24px}.m-tab-pan.on{display:block}
+  .m-body{padding:0;overflow-y:auto;flex:1}
+  /* Inspector: Patientendaten / Narkose sub-tabs */
+  .pat-tabs{display:flex;gap:2px;border-bottom:2px solid var(--line);background:var(--surface-2);border-radius:10px 10px 0 0;padding:4px 4px 0;margin-bottom:14px;overflow:hidden}
+  .pat-tab-btn{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:8px 14px;border:none;background:transparent;cursor:pointer;color:var(--ink-faint);border-bottom:3px solid transparent;margin-bottom:-2px;border-radius:7px 7px 0 0;transition:color .15s,background .15s}
+  .pat-tab-btn:hover{background:var(--surface);color:var(--ink)}
+  .pat-tab-btn.on{color:var(--accent);border-bottom-color:var(--accent);background:var(--surface);font-weight:800}
+  .pat-tab-pan{display:none}.pat-tab-pan.on{display:block}
+
+  /* Dark mode: inspector form contrast */
+  body[data-theme=dark] .ed-card h3,body[data-theme=dark] .med-field label,body[data-theme=dark] .pat-f label,body[data-theme=dark] .pat-f .mhelp,body[data-theme=dark] .hint-r{color:var(--ink-soft)}
+  body[data-theme=dark] .insp-head{background:var(--teal-900)}
+  body[data-theme=dark] input:not([type=checkbox]):not([type=range]):not([type=color]),body[data-theme=dark] select,body[data-theme=dark] textarea{color:var(--ink);background:var(--surface-2);border-color:var(--line)}
+  body[data-theme=dark] .ed-head{background:var(--ed-acc,var(--teal-900))}
+  /* ── Readonly-Formular in der Detailansicht ── */
+  .view-readonly input,.view-readonly select,.view-readonly textarea{pointer-events:none;background:var(--surface-2)!important;border-color:var(--line-soft)!important;color:var(--ink)!important;resize:none;cursor:default;opacity:1!important}
+  .view-readonly select{-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:none!important}
+  .view-readonly .pat-tab-btn{pointer-events:auto!important}
+  .view-readonly .checkbox-label input[type=checkbox]{pointer-events:none}
+  .view-readonly .bmi-val{font-size:13px;padding:6px 0}
+  .view-readonly .addblk{display:none!important}
+  .view-readonly .time-btn{pointer-events:none;background:var(--surface-2);border-color:var(--line-soft);color:var(--ink)}
+  .view-readonly input[type=color]{pointer-events:none;opacity:.55}
+  /* ── Readonly-Detailansicht: Fallbericht / Lehrbezug als formatierte Blöcke ── */
+  .ro-sec{background:var(--surface-2);border:1px solid var(--line-soft);border-left:4px solid var(--accent,var(--teal-500));border-radius:10px;padding:11px 14px;margin-bottom:10px}
+  .ro-sec:last-child{margin-bottom:0}
+  .ro-sec-hd{font-family:"Archivo",sans-serif;font-weight:800;font-size:12.5px;letter-spacing:-.01em;color:var(--ink);margin-bottom:5px}
+  .ro-sec-bd{font-size:13.4px;line-height:1.62;color:var(--ink-soft);white-space:pre-wrap}
+  .ro-list{list-style:none;padding:2px 0 0;margin:0;display:flex;flex-direction:column;gap:6px}
+  .ro-list li{position:relative;padding-left:16px;font-size:13.4px;line-height:1.5;color:var(--ink-soft)}
+  .ro-list li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--pc,var(--teal-500))}
+  /* ── Readonly-Detailansicht: Vitalzeichen als Monitor-Karte ── */
+  .vv-card{background:#0C1214;border:1px solid #1F2C33;border-radius:12px;padding:14px 16px;margin-bottom:12px}
+  .vv-hd{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#7E939C;margin-bottom:12px}
+  .vv-metrics{display:flex;flex-wrap:wrap;gap:8px}
+  .vvm{flex:1;min-width:100px;text-align:center;padding:11px 8px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+  .vvm-lbl{font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#8FA3AC;margin-bottom:6px}
+  .vvm-val{font-family:"Archivo",sans-serif;font-weight:800;font-size:25px;line-height:1;letter-spacing:-.01em;color:#E7ECEA}
+  .vvm-unit{font-family:"Inter",sans-serif;font-size:10.5px;font-weight:500;color:#7E939C;margin-left:3px}
+  .vvm.c-red .vvm-val{color:#FF6B63}
+  .vvm.c-green .vvm-val{color:#43E08A}
+  .vvm.c-blue .vvm-val{color:#5BB3FF}
+  .vvm.c-yellow .vvm-val{color:#FFD24D}
+  .vv-hint{margin-top:10px;background:rgba(255,210,77,.10);border:1px solid rgba(255,210,77,.38);border-left:4px solid #FFD24D;color:#FFD24D;border-radius:9px;padding:9px 12px;font-size:12.8px;font-weight:600;line-height:1.45}
+  .vv-empty{color:var(--ink-faint);font-size:13px;padding:4px 2px}
+  .ed-body:not(.view-readonly) #pat-pan-vitals .vv-card,.ed-body:not(.view-readonly) #pat-pan-vitals .vv-empty{display:none}
+  .view-readonly #pat-pan-vitals .pat-grid{display:none}
+  .eh-btn.icon{min-width:30px;padding:5px 9px;font-size:13px;line-height:1.3}
+  .eh-btn.prim{background:rgba(255,255,255,.92);color:#16201E;border-color:transparent;font-weight:700}
+  .eh-btn.prim:hover{background:#fff}
+  /* ── Ed-Head colored ── */
+  .ed-head{position:sticky;top:0;z-index:5;color:#fff;padding:14px 20px;z-index:3;transition:background .25s}
+  .ed-head .k{color:rgba(255,255,255,.72);font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+  .ed-head .ti{color:#fff;font-family:"Archivo",sans-serif;font-weight:700;font-size:15px;margin-top:3px}
+  .ed-head-acts{display:flex;gap:6px;position:absolute;top:10px;right:14px}
+  .eh-btn{font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;padding:5px 10px;border:1px solid rgba(255,255,255,.3);border-radius:8px;background:rgba(255,255,255,.15);cursor:pointer;color:#fff;transition:background .15s}
+  .eh-btn:hover{background:rgba(255,255,255,.28)}
+  body[data-theme=dark] .ed-card{background:var(--surface);border-color:var(--line)}
+  body[data-theme=dark] .pat-tabs{background:var(--surface-2)}
+  body[data-theme=dark] .pat-tab-btn.on{background:var(--surface)}
   body[data-theme=dark] .link-toggle{box-shadow:none}
   body[data-theme=dark] input[type=color]{background:var(--surface-2)}
 
@@ -314,13 +422,13 @@
   }
   @media(max-width:700px){
     .inspector{width:100%;border-left:none;border-top:1px solid var(--line);min-height:0}
-    body[data-mode=edit][data-edit-wide] .inspector{width:100%}
+    body[data-edit-wide] .inspector{width:100%}
     .ed-grid{grid-template-columns:1fr}
     .overlay{padding:0}.modal{border-radius:0;min-height:100%}
   }
 </style>
 </head>
-<body data-mode="view">
+<body data-mode="edit">
 
 <header>
   <div class="eyebrow">ATA / OTA · Living Case Studies · Bildungscampus St. Johannisstift gGmbH</div>
@@ -336,10 +444,10 @@
     <div class="hint" id="modeHint"></div>
     <div class="board-scroll"><div class="board" id="board"></div></div>
   </div>
+  <div id="inspResizeHandle" class="insp-resize-handle"></div>
   <aside class="inspector" id="inspector"></aside>
 </div>
 
-<div class="overlay" id="overlay" role="dialog" aria-modal="true"><div class="modal" id="modal"></div></div>
 <div class="overlay" id="setOverlay" role="dialog" aria-modal="true"><div class="modal sm" id="setModal"></div></div>
 <div class="overlay" id="helpOverlay" role="dialog" aria-modal="true"><div class="modal sm" id="helpModal"></div></div>
 <input type="file" id="importFile" accept="application/json" style="display:none">
@@ -347,8 +455,8 @@
 <div id="syncToast"></div>
 
 <!-- ═══ Firebase SDK (Spark-Plan, kostenlos) ═══ -->
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script>
 /* ════════════════════════════════════════════════════
    FIREBASE KONFIGURATION
@@ -412,10 +520,10 @@ const STATUS=[["planned","geplant"],["cancelled","Entfällt (abgesagt)"],["unpla
 let PX=1.4;
 
 const STORE_KEY="opplanstudio_v10";
-let state={plans:{},activePlanId:null,mode:"view",selColId:null,selBlockId:null,flags:{},ui:{px:1.4,hint:true}};
+let state={plans:{},activePlanId:null,mode:"edit",editing:false,selColId:null,selBlockId:null,flags:{},ui:{px:1.4,hint:true}};
 function activePlan(){return state.plans[state.activePlanId];}
 function findBlock(id){const p=activePlan();for(const c of p.columns){const b=c.blocks.find(x=>x.id===id);if(b)return {col:c,blk:b};}return null;}
-function accentOf(b,c){return b.accent||c.accent;}
+function accentOf(b,c){if((b.type==="case"||b.type==="op")&&b.dossier&&b.dossier.pat){const fc=FACH_COLORS[b.dossier.pat.fach];if(fc)return fc;}return b.accent||c.accent;}
 
 let saveT=null,DIRTY=false;
 function persist(payload){
@@ -470,27 +578,34 @@ function applyTheme(){document.body.dataset.theme=(state.ui&&state.ui.theme==="d
 /* ===== Zeitpicker-Helfer ===== */
 function hourOpts(sel){const selH=(sel&&/^\d{1,2}:\d{2}$/.test(sel))?parseInt(sel.split(':')[0]):null;return Array.from({length:24},(_,h)=>`<option value="${h}"${h===selH?' selected':''}>${h<10?'0':''}${h}</option>`).join('');}
 function minOpts(sel){const selM=(sel&&/^\d{1,2}:\d{2}$/.test(sel))?parseInt(sel.split(':')[1]):null;const mins=[0,5,10,15,20,25,30,35,40,45,50,55];if(selM!=null&&!mins.includes(selM))mins.push(selM);mins.sort((a,b)=>a-b);return mins.map(m=>`<option value="${m}"${m===selM?' selected':''}>${m<10?'0':''}${m}</option>`).join('');}
-function timePair(idH,idM,val){return `<select id="${idH}" class="tsel-h">${hourOpts(val)}</select><span class="time-colon">:</span><select id="${idM}" class="tsel-m">${minOpts(val)}</select>`;}
+function timePair(idH,idM,val){const dv=val||'07:00';const pts=dv.split(':');const h=parseInt(pts[0]||7),m=parseInt(pts[1]||0);return `<button type="button" class="time-btn" data-h-id="${idH}" data-m-id="${idM}" data-h="${h}" data-m="${m}">${dv}</button><input type="hidden" id="${idH}" value="${h}"><input type="hidden" id="${idM}" value="${m}">`;}
 function fromHM(h,m){return fromMin(parseInt(h)*60+parseInt(m));}
 
 /* ===== Dossiers ===== */
-function caseDoss(d){const brief=d.brief||(((d.premed||"")+(d.premed&&d.fall?"\n":"")+(d.fall||"")).trim());const pat=normPat(d.pat);const dd={kind:"case",pat:pat,metaText:d.meta||"",arztbriefText:brief,gBasis:d.basis||"",gAta:d.ata||"",gOta:d.ota||""};const cm=composeMeta(pat);if(cm)dd.metaText=cm;return dd;}
-function opDoss(d){const pat=normPat(d.pat);const dd={kind:"op",pat:pat,metaText:""};const cm=composeMeta(pat);if(cm)dd.metaText=cm;return dd;}
+function caseDoss(d){const brief=d.brief||(((d.premed||"")+(d.premed&&d.fall?"\n":"")+(d.fall||"")).trim());const pat=normPat(d.pat);const dd={kind:"case",pat:pat,metaText:d.meta||"",arztbriefText:brief,gBasis:d.basis||"",gAta:d.ata||"",gOta:d.ota||"",laborText:d.laborText||"",bemerkungen:d.bemerkungen||"",histologien:d.histologien||"",laborBlutbild:d.laborBlutbild||"",laborGerinnung:d.laborGerinnung||"",laborChem:d.laborChem||"",laborBga:d.laborBga||"",laborSonstig:d.laborSonstig||""};const cm=composeMeta(pat);if(cm)dd.metaText=cm;return dd;}
+function opDoss(d){const pat=normPat(d.pat);const dd={kind:"op",pat:pat,metaText:"",laborText:d.laborText||"",bemerkungen:d.bemerkungen||"",histologien:d.histologien||"",laborBlutbild:d.laborBlutbild||"",laborGerinnung:d.laborGerinnung||"",laborChem:d.laborChem||"",laborBga:d.laborBga||"",laborSonstig:d.laborSonstig||""};const cm=composeMeta(pat);if(cm)dd.metaText=cm;return dd;}
 function newOpDoss(){return opDoss({});}
 function trainDoss(d){return {kind:"train",metaText:d.meta||"",descText:d.desc||"",lernzieleText:d.lz||"",inhalteText:d.inhalte||"",bezugText:d.bz||"",methodikText:d.md||"",digiText:d.di||""};}
 function emptyCaseDoss(){return caseDoss({});}
 function emptyTrainDoss(){return trainDoss({});}
+const FACH_COLORS={
+  "ACH":"#2E6FA6","AUG":"#7A4DB0","GAS":"#C87030","GCH":"#B9892A",
+  "GYN":"#C2608C","HCH":"#8B3A48","HKL":"#B23A48","HNO":"#2E8B5A",
+  "INT":"#5A6E8C","KAR":"#A02040","KCH":"#3A8C6B","MKG":"#7A6040",
+  "NCH":"#4A6BB5","NEU":"#6B4AB5","ORT":"#5E8C5A","PCH":"#C8608C",
+  "PUL":"#2E8B84","SON":"#7A7A7A","TCH":"#15524F","UCH":"#B54A1A",
+  "URO":"#5A3A8C","ZAH":"#8A6050"
+};
 const BRIEF_SECTIONS=[
  ["Diagnose","Haupt- und relevante Nebendiagnosen"],
  ["Anamnese","Vorgeschichte, Vorerkrankungen, Voroperationen"],
  ["Vormedikation","Dauermedikation, perioperative Pausen, Genussmittel"],
- ["Befunde","Labor, Bildgebung, Vitalwerte, Atemweg (Mallampati)"],
- ["Anästhesie & Procedere","geplantes Verfahren, Lagerung, Monitoring, Besonderheiten"]
+ ["Befunde","Labor, Bildgebung, Vitalwerte, Atemweg (Mallampati)"]
 ];
 function briefToFields(txt){const secs=parseSecs(txt||"");const map={};const extra=[];secs.forEach(s=>{const h=(s.h||"").trim();const body=s.p.join("\n");const canon=BRIEF_SECTIONS.find(x=>x[0].toLowerCase()===h.toLowerCase());if(canon)map[canon[0]]=(map[canon[0]]?map[canon[0]]+"\n":"")+body;else extra.push((h?("# "+h+"\n"):"")+body);});return {map,extra:extra.join("\n").trim()};}
 function fieldsToBrief(map,extra){const out=[];BRIEF_SECTIONS.forEach(([h])=>{const v=(map[h]||"").trim();if(v)out.push("# "+h+"\n"+v);});const e=(extra||"").trim();if(e)out.push(e);return out.join("\n");}
 function newCaseDoss(){return caseDoss({meta:"",basis:"",ata:"Lorem ipsum dolor sit amet\nConsectetur adipiscing elit\nSed do eiusmod tempor incididunt",ota:"Lorem ipsum dolor sit amet\nUt enim ad minim veniam\nQuis nostrud exercitation ullamco",leit:"",transfer:""});}
-function newTrainDoss(){return emptyTrainDoss();}
+function newTrainDoss(){return {kind:"train",inhalt:"",metaText:""};}
 const SEX_OPTS=[["","\u2014"],["m","m\u00e4nnlich \u2642"],["w","weiblich \u2640"],["d","divers \u26a7"]];
 const SEXSYM={m:"\u2642",w:"\u2640",d:"\u26a7"};
 const ASA_OPTS=["","I","II","III","IV","V","VI"];
@@ -499,7 +614,7 @@ const AIRWAY_OPTS=[["","\u2014"],["et","ET (endotracheal)"],["lama","LaMa (Laryn
 const NARK_LBL={lokal:"Lokalan\u00e4sthesie",regional:"Regionalan\u00e4sthesie",voll:"Vollnarkose",tiva:"TIVA",sonstige:"Sonstige"};
 const AIR_LBL={et:"ET",lama:"LaMa",trach:"Tracheostoma"};
 function airLabel(p){if(!p||!p.atemweg)return "";if(p.atemweg==="sonstige")return ((p.atemwegSonstige||"").trim())||"Sonstige";return AIR_LBL[p.atemweg]||"";}
-function normPat(p){p=p||{};return {fach:p.fach||"",vorname:p.vorname||"",nachname:p.nachname||"",geburtsjahr:p.geburtsjahr||"",geschlecht:p.geschlecht||"",asa:p.asa||"",narkose:p.narkose||"",narkoseSonstige:p.narkoseSonstige||"",atemweg:p.atemweg||"",atemwegSonstige:p.atemwegSonstige||"",allergien:p.allergien||"",kontext:p.kontext||"",zuggang:p.zuggang||"",sys:p.sys||"",dia:p.dia||"",hf:p.hf||"",spo2:p.spo2||"",temp:p.temp||"",vitalHinweis:p.vitalHinweis||""};}
+function normPat(p){p=p||{};return {fach:p.fach||"",vorname:p.vorname||"",nachname:p.nachname||"",geburtsjahr:p.geburtsjahr||"",geschlecht:p.geschlecht||"",groesse:p.groesse||"",gewicht:p.gewicht||"",asa:p.asa||"",narkose:p.narkose||"",narkoseSonstige:p.narkoseSonstige||"",atemweg:p.atemweg||"",atemwegSonstige:p.atemwegSonstige||"",rsi:p.rsi||false,mallampati:p.mallampati||"",airwayNote:p.airwayNote||"",allergien:p.allergien||"",kontext:p.kontext||"",narkosePlanungTitel:p.narkosePlanungTitel||"",narkosePlanung:p.narkosePlanung||"",sys:p.sys||"",dia:p.dia||"",hf:p.hf||"",spo2:p.spo2||"",temp:p.temp||"",vitalHinweis:p.vitalHinweis||""};}
 function patAge(j){j=parseInt(j,10);if(!j||j<1900||j>2100)return null;const a=(new Date().getFullYear())-j;return (a>=0&&a<130)?a:null;}
 function patHasAllergy(p){const a=((p&&p.allergien)||"").trim();if(!a)return false;return !/^(keine|kein|nein|none|0|-|\u2013|\u2014|n\.?\s?b\.?)\b/i.test(a);}
 function patVitalWarn(p){
@@ -517,9 +632,23 @@ function patVitalWarn(p){
   if(temp>37.9)flags.push("Fieber");else if(temp>0&&temp<36.0)flags.push("Hypothermie");
   return flags.join(" · ");
 }
+function calcBMIDisplay(groesse,gewicht){
+  const h=parseFloat((groesse||"").replace(",","."));const w=parseFloat((gewicht||"").replace(",","."));
+  if(!h||!w||h<50||w<5)return "<span style=\"color:var(--ink-faint)\">—</span>";
+  const bmi=w/((h/100)**2);const r=Math.round(bmi*10)/10;
+  let cat="",col="";
+  if(bmi<18.5){cat="Untergewicht";col="#2E6FA6";}
+  else if(bmi<25){cat="Normalgewicht";col="#2E8B57";}
+  else if(bmi<30){cat="Übergewicht";col="#B9892A";}
+  else if(bmi<35){cat="Adipositas I°";col="#B23A48";}
+  else if(bmi<40){cat="Adipositas II°";col="#B23A48";}
+  else{cat="Adipositas III°";col="#8B0000";}
+  return `<span style="font-weight:700;color:${col}">${r}</span> <span style="font-size:11px;color:var(--ink-soft)">(${cat})</span>`;
+}
+
 function composeMeta(p){p=normPat(p);const parts=[];if(p.fach)parts.push(p.fach);const name=[p.vorname,p.nachname].filter(Boolean).join(" ");if(name)parts.push(name);if(SEXSYM[p.geschlecht])parts.push(SEXSYM[p.geschlecht]);if(p.geburtsjahr){parts.push("Jg. "+p.geburtsjahr);const a=patAge(p.geburtsjahr);if(a!=null)parts.push(a+" J.");}if(p.asa)parts.push("ASA "+p.asa);if(p.narkose==="sonstige"){parts.push(((p.narkoseSonstige||"").trim())||"Sonstige");}else if(NARK_LBL[p.narkose])parts.push(NARK_LBL[p.narkose]);const al=airLabel(p);if(al)parts.push("Atemweg "+al);const vw=patVitalWarn(p);if(vw)parts.push("⚠️ "+vw);return parts.join(" \u00b7 ");}
 function composeCardSub(p){p=normPat(p);const parts=[];if(p.fach)parts.push(p.fach);const nm=[p.vorname?p.vorname.trim().charAt(0)+".":"",p.nachname].filter(Boolean).join(" ");if(nm)parts.push(nm);if(SEXSYM[p.geschlecht])parts.push(SEXSYM[p.geschlecht]);const a=patAge(p.geburtsjahr);if(a!=null)parts.push(a+" J.");if(p.asa)parts.push("ASA "+p.asa);const al=airLabel(p);if(al)parts.push(al);return parts.join(" \u00b7 ");}
-const FACH_OPTS=[["","\u2014"],["ACH","ACH \u2013 Allgemeinchirurgie"],["UCH","UCH \u2013 Unfallchirurgie"],["ORT","ORT \u2013 Orthop\u00e4die"],["URO","URO \u2013 Urologie"],["GYN","GYN \u2013 Gyn\u00e4kologie"],["HNO","HNO \u2013 Hals-Nasen-Ohren"],["NCH","NCH \u2013 Neurochirurgie"],["HCH","HCH \u2013 Herzchirurgie"],["GCH","GCH \u2013 Gef\u00e4\u00dfchirurgie"],["THX","THX \u2013 Thoraxchirurgie"],["MKG","MKG \u2013 Mund-Kiefer-Gesicht"],["AUG","AUG \u2013 Augenheilkunde"],["PCH","PCH \u2013 Plastische Chirurgie"],["KCH","KCH \u2013 Kinderchirurgie"],["SON","SON \u2013 Sonstige"]];
+const FACH_OPTS=[["","\u2014"],["ACH","ACH \u2013 Allgemeinchirurgie"],["AUG","AUG \u2013 Augenheilkunde"],["GAS","GAS \u2013 Gastroenterologie"],["GCH","GCH \u2013 Gef\u00e4\u00dfchirurgie"],["GYN","GYN \u2013 Gyn\u00e4kologie"],["HCH","HCH \u2013 Herzchirurgie"],["HKL","HKL \u2013 Herzkatheterlabor"],["HNO","HNO \u2013 Hals-Nasen-Ohren"],["INT","INT \u2013 Interventionelle Radiologie"],["KAR","KAR \u2013 Kardiologie"],["KCH","KCH \u2013 Kinderchirurgie"],["MKG","MKG \u2013 Mund-Kiefer-Gesicht"],["NCH","NCH \u2013 Neurochirurgie"],["NEU","NEU \u2013 Neurologie/Neuroradiologie"],["ORT","ORT \u2013 Orthop\u00e4die"],["PCH","PCH \u2013 Plastische Chirurgie"],["PUL","PUL \u2013 Pulmologie"],["SON","SON \u2013 Sonstige"],["TCH","TCH \u2013 Thoraxchirurgie"],["UCH","UCH \u2013 Unfallchirurgie"],["URO","URO \u2013 Urologie"],["ZAH","ZAH \u2013 Zahnmedizin"]];
 
 /* ===== Preset ===== */
 const _mk=o=>Object.assign({id:uid(),status:"planned"},o);
@@ -528,7 +657,94 @@ function makeBase(){return {id:"preset_base",title:"Neuer OP-Plan",dayStart:"07:
  columns:[
   _col("Saal 1","",PALETTE[0],[]),
  ]};}
-function installPresets(force){if(force){["preset_y1","preset_y2","preset_y3"].forEach(id=>{delete state.plans[id];});}if(force||!state.plans["preset_base"])state.plans["preset_base"]=makeBase();}
+
+const DEMO_ID="demo_regelprogramm_v1";
+function makeDemo(){
+  const mkO=(start,end,title)=>({id:uid(),type:"op",status:"planned",start,end,title,sub:"",accent:"",grp:"",dossier:newOpDoss()});
+  const mkW=(start,end)=>({id:uid(),type:"change",kind:"wechsel",title:"",start,end,status:"planned",grp:""});
+  const pool=_col("Pool","Springer / Pool",PALETTE[7],[]);
+  pool.blocks=[
+    mkO("07:45","09:15","Laparoskopische Cholezystektomie"),mkW("09:15","09:35"),
+    mkO("09:35","11:30","Hemikolektomie rechts (laparoskopisch)"),mkW("11:30","11:50"),
+    mkO("11:50","13:30","Sigmaresektion – Divertikelkrankheit"),mkW("13:30","13:50"),
+    mkO("13:50","15:20","Laparoskopische Appendektomie – perforiert"),mkW("15:20","15:40"),
+    mkO("15:40","17:00","Port-a-Cath Anlage + Wundverschluss"),
+  ];
+  const ach=_col("ACH","Allgemeinchirurgie",PALETTE[2],[]);
+  ach.blocks=[
+    mkO("07:45","09:15","TAPP – Leistenhernie beidseits (laparoskopisch)"),mkW("09:15","09:35"),
+    mkO("09:35","12:30","Whipple-OP – Pankreaskopfresektion"),mkW("12:30","12:50"),
+    mkO("12:50","14:30","Leberteilresektion Segment IV/V"),mkW("14:30","14:50"),
+    mkO("14:50","16:20","Gastrektomie mit Roux-en-Y-Rekonstruktion"),mkW("16:20","16:40"),
+    mkO("16:40","17:00","Nachtrag / Wundversorgung"),
+  ];
+  const gch=_col("GCH","Gef\u00e4\u00dfchirurgie",PALETTE[1],[]);
+  gch.blocks=[
+    mkO("07:45","10:00","Carotis-TEA \u2013 Karotisendarterektomie rechts"),mkW("10:00","10:20"),
+    mkO("10:20","12:45","EVAR \u2013 Endovaskul\u00e4re Aortenprothese (BAA)"),mkW("12:45","13:05"),
+    mkO("13:05","14:30","AV-Shunt Anlage \u2013 A. radialis / V. cephalica re."),mkW("14:30","14:50"),
+    mkO("14:50","16:30","Fem-Pop-Bypass links \u2013 femoropoplitealer Bypass"),
+  ];
+  const tch=_col("TCH","Thoraxchirurgie",PALETTE[0],[]);
+  tch.blocks=[
+    mkO("07:45","10:00","VATS links \u2013 Keilresektion Oberlappen (Rundherd)"),mkW("10:00","10:20"),
+    mkO("10:20","13:30","Lobektomie rechts OL \u2013 NSCLC Stadium IB"),mkW("13:30","13:50"),
+    mkO("13:50","15:30","Dekortikation \u2013 Pleuraempyem rechts"),mkW("15:30","15:50"),
+    mkO("15:50","17:00","Mediastinoskopie \u2013 Staging / Lymphknotenbiopsie"),
+  ];
+  const uro=_col("URO","Urologie",PALETTE[6],[]);
+  uro.blocks=[
+    mkO("07:45","09:00","TUR-P \u2013 Transurethrale Resektion der Prostata"),mkW("09:00","09:20"),
+    mkO("09:20","10:30","Ureterozystoskopie + Lithotripsie \u2013 Ureterstein re."),mkW("10:30","10:50"),
+    mkO("10:50","12:30","Nephrektomie laparoskopisch rechts"),mkW("12:30","12:50"),
+    mkO("12:50","15:00","Radikale Zystektomie + Ileum-Conduit"),mkW("15:00","15:20"),
+    mkO("15:20","16:30","PCNL \u2013 Perkutane Nephrolitholapaxie links"),mkW("16:30","16:50"),
+    mkO("16:50","17:00","Zystoskopie / Abschlusskontrolle"),
+  ];
+  const end=_col("END","Endoskopie",PALETTE[5],[]);
+  end.blocks=[
+    mkO("07:45","08:25","\u00d6GD \u2013 \u00d6sophagogastroduodenoskopie (diagnostisch)"),mkW("08:25","08:45"),
+    mkO("08:45","09:35","Koloskopie + Polypektomie (multiple Polypen)"),mkW("09:35","09:55"),
+    mkO("09:55","10:55","ERCP \u2013 Papillotomie + Steinextraktion DHC"),mkW("10:55","11:15"),
+    mkO("11:15","11:55","PEG-Anlage \u2013 Perkutane endoskopische Gastrostomie"),mkW("11:55","12:15"),
+    mkO("12:15","13:00","\u00d6GD \u2013 Varizenligatur bei \u00d6sophagusvarizen Grad III"),mkW("13:00","13:20"),
+    mkO("13:20","14:10","Koloskopie \u2013 EMR gro\u00dfes Adenom (Piecemeal)"),mkW("14:10","14:30"),
+    mkO("14:30","15:10","\u00d6GD + Argon-Plasma-Koagulation \u2013 Angiodysplasien"),mkW("15:10","15:30"),
+    mkO("15:30","16:15","Rektoskopie + Gummiband-Ligatur \u2013 H\u00e4morrhoiden III\u00b0"),mkW("16:15","16:35"),
+    mkO("16:35","17:00","\u00d6sophagusstent \u2013 Palliation \u00d6sophaguskarzinom"),
+  ];
+  const hkl=_col("HKL","Herzkatheterlabor",PALETTE[3],[]);
+  hkl.blocks=[
+    mkO("07:45","09:00","Linksherzkatheter \u2013 Koronardiagnostik (elektiv)"),mkW("09:00","09:20"),
+    mkO("09:20","10:40","PTCA + DES \u2013 Koronarintervention RIVA proximal"),mkW("10:40","11:00"),
+    mkO("11:00","13:30","TAVI \u2013 Transcatheter Aortic Valve Implantation (transfemoral)"),mkW("13:30","13:50"),
+    mkO("13:50","14:55","ICD-Implantation \u2013 Kardioverter-Defibrillator (prim\u00e4rpr\u00e4ventiv)"),mkW("14:55","15:15"),
+    mkO("15:15","16:15","Ablation \u2013 Katheterablation Vorhofflimmern (PVI)"),mkW("16:15","16:35"),
+    mkO("16:35","17:00","Rechtsherzkatheter \u2013 H\u00e4modynamik Pulmonale Hypertonie"),
+  ];
+  return {id:DEMO_ID,title:"Demotag \u2013 Regelprogramm",dayStart:"07:45",dayEnd:"17:00",
+    columns:[pool,ach,gch,tch,uro,end,hkl]};
+}
+function installPresets(force){
+  if(force){
+    // Alte Presets entfernen
+    ["preset_y1","preset_y2","preset_y3"].forEach(id=>{delete state.plans[id];});
+    // Alte Demo-Pläne entfernen (erkennbar an altem Titel oder alter Spaltenstruktur)
+    Object.keys(state.plans).forEach(id=>{
+      const p=state.plans[id];
+      if(!p)return;
+      // Entferne Pläne mit dem alten 7-Saal-Demotag (enthält END/HKL/URO/TCH gleichzeitig)
+      if(p.columns&&p.columns.length>=6){
+        const saale=(p.columns||[]).map(c=>c.saal||"");
+        if(saale.includes("END")&&saale.includes("HKL")&&saale.includes("URO"))delete state.plans[id];
+      }
+      // Entferne alte demo_regelprogramm_* Pläne (werden durch neue Version ersetzt)
+      if(id!==DEMO_ID&&id.startsWith("demo_"))delete state.plans[id];
+    });
+    state.plans["preset_base"]=makeBase();
+    state.plans[DEMO_ID]=makeDemo();
+  }
+}
 
 /* ===== Toolbar ===== */
 function renderToolbar(){
@@ -540,10 +756,7 @@ function renderToolbar(){
      <button class="btn sm" id="dupPlan">Duplizieren</button>
      <button class="btn sm danger" id="delPlan">Löschen</button></div>
    <div class="sep"></div>
-   <div class="grp"><span class="lbl-mono">Modus</span>
-     <div class="seg"><button data-mode="view" aria-pressed="${state.mode==='view'}">Ansicht</button><button data-mode="edit" aria-pressed="${state.mode==='edit'}">Bearbeiten</button></div></div>
-   <div class="sep"></div>
-   <div class="grp"><button class="btn sm" id="addCase" style="background:var(--teal-900);color:#fff;border-color:var(--teal-900)">+ Neuer Lehrfall</button><button class="btn sm" id="addCol">+ Saal</button>
+   <div class="grp"><button class="btn sm" id="addCase" style="background:var(--teal-900);color:#fff;border-color:var(--teal-900)">+ Neue OP</button><button class="btn sm" id="addCol">+ Saal</button>
      <span class="lbl-mono">Tag</span>${timePair('dayStartH','dayStartM',activePlan().dayStart)}<span class="time-sep">bis</span>${timePair('dayEndH','dayEndM',activePlan().dayEnd)}</div>
    <div class="sep"></div>
    <div class="grp"><button class="btn sm" id="printBtn">⎙ PDF / Drucken</button><button class="btn sm" id="helpBtn">? Hilfe</button><button class="btn sm" id="setBtn">⚙ Einstellungen</button></div>
@@ -551,25 +764,27 @@ function renderToolbar(){
   $("#planSel").onchange=e=>{state.activePlanId=e.target.value;state.selBlockId=null;state.selColId=null;renderAll();};
   $("#newPlan").onclick=newPlan;$("#dupPlan").onclick=dupPlan;$("#delPlan").onclick=delPlan;$("#addCol").onclick=addColumn;$("#addCase").onclick=addCaseQuick;
   const updateDayTime=()=>{const sh=parseInt($("#dayStartH").value||"7"),sm=parseInt($("#dayStartM").value||"0"),eh=parseInt($("#dayEndH").value||"17"),em=parseInt($("#dayEndM").value||"0");activePlan().dayStart=fromMin(sh*60+sm);activePlan().dayEnd=fromMin(eh*60+em);save();renderBoard();};
-  ["dayStartH","dayStartM","dayEndH","dayEndM"].forEach(id=>{const el=$("#"+id);if(el)el.onchange=updateDayTime;});
+  $("#toolbar").querySelectorAll('.time-btn').forEach(btn=>{btn.onclick=e=>{e.stopPropagation();const hId=btn.dataset.hId,mId=btn.dataset.mId,h=parseInt(btn.dataset.h||7),m=parseInt(btn.dataset.m||0);openClockPicker(btn,fromMin(h*60+m),nv=>{const[nh,nm]=nv.split(':').map(Number);const hEl=document.getElementById(hId),mEl=document.getElementById(mId);if(hEl)hEl.value=nh;if(mEl)mEl.value=nm;btn.dataset.h=nh;btn.dataset.m=nm;btn.textContent=nv;updateDayTime();});};});
   $("#setBtn").onclick=openSettings;$("#helpBtn").onclick=openHelp;$("#printBtn").onclick=()=>{
   const board=$("#board");const meta=$("#planMeta");
-  // A4 landscape: 297×210mm mit 8mm Rand → ~1060×737px nutzbar (bei 96dpi)
   const PXmm=96/25.4;
-  const printW=Math.round((297-16)*PXmm);
-  const metaH=meta?(meta.offsetHeight+16):52;
-  const printH=Math.round((210-16)*PXmm)-metaH;
+  const printW=Math.round((297-16)*PXmm); // A4 landscape volle Breite
+  const metaH=meta?(meta.offsetHeight+10):42;
   const bw=board.scrollWidth,bh=board.scrollHeight;
-  const scaleW=printW/Math.max(bw,1),scaleH=printH/Math.max(bh,1);
+  // Planstunden: ≤10h → 1 Seite, >10h → 2 Seiten erlaubt
+  const p=activePlan();const planMin=toMin(p.dayEnd||"17:00")-toMin(p.dayStart||"07:00");
+  const maxH=planMin<=600
+    ?Math.round((210-16)*PXmm)-metaH  // 1 Seite
+    :Math.round((210-16)*PXmm)*2-metaH; // 2 Seiten
+  const scaleW=printW/Math.max(bw,1);
+  const scaleH=maxH/Math.max(bh,1);
   const scale=Math.min(scaleW,scaleH,1);
-  if(scale<1){board.parentElement.style.transform=`scale(${scale})`;board.parentElement.style.transformOrigin="top left";board.parentElement.style.width=`${Math.round(100/scale)}%`;board.parentElement.style.height=`${Math.round(bh*scale)}px`;}
-  setTimeout(()=>{window.print();setTimeout(()=>{board.parentElement.style.transform="";board.parentElement.style.width="";board.parentElement.style.height="";},150);},80);
+  const scroll=board.parentElement;
+  if(scale<1||scaleW<1){scroll.style.transform=`scale(${Math.min(scaleW,scale)})`;scroll.style.transformOrigin="top left";scroll.style.width=`${Math.round(100/Math.min(scaleW,scale))}%`;scroll.style.height=`${Math.round(bh*Math.min(scaleW,scale))}px`;}
+  setTimeout(()=>{window.print();setTimeout(()=>{scroll.style.transform="";scroll.style.width="";scroll.style.height="";},150);},80);
 };
-  $("#toolbar").querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;document.body.dataset.mode=state.mode;renderToolbar();renderHint();renderBoard();renderInspector();});
 }
-function renderHint(){const h=$("#modeHint");if(!state.ui.hint){h.style.display="none";return;}h.style.display="";h.textContent=state.mode==="edit"
-  ? "Bearbeiten: Block ziehen = verschieben (auch in andere Säle, die Fachfarbe bleibt) · anklicken = bearbeiten · „+“ im Spaltenkopf = neuer Block."
-  : "Ansicht: Klick auf einen Lehrfall öffnet den Fallbericht.";}
+function renderHint(){const h=$("#modeHint");if(!state.ui.hint){h.style.display="none";return;}h.style.display="";h.textContent="Fall anklicken = Details öffnen · ✎ = bearbeiten · ✕ = schließen · Block ziehen = verschieben (auch in andere Säle) · „+“ im Spaltenkopf = neuer Block.";}
 function renderPlanMeta(){const p=activePlan();$("#planMeta").innerHTML=`<span class="plan-title" id="planTitle">${esc(p.title)}</span>`;$("#planTitle").onclick=()=>{if(state.mode==="edit")renamePlan();};}
 function renderSaalbar(){
   const p=activePlan();
@@ -608,7 +823,7 @@ function renderBoard(){
 }
 function renderBlock(b,c,base,lane){
   const top=(toMin(b.start)-base)*PX,h=(toMin(b.end)-toMin(b.start))*PX;
-  const node=document.createElement(state.mode==="edit"?"div":(b.type==="case"||b.type==="train"||b.type==="op"?"button":"div"));
+  const node=document.createElement("div");
   let cls="blk "+b.type;
   if(b.type==="op")cls+=" routine";
   if(b.type==="change"){cls+=" turn";}
@@ -624,12 +839,14 @@ function renderBlock(b,c,base,lane){
   const tline=`${b.start} bis ${b.end}`;
   let badge=b.status==="cancelled"?`<span class="badge entfaellt">Entfällt</span>`:(b.status==="unplanned"?`<span class="badge unplan">Außerplanmäßig</span>`:"");
   const _dd=b.dossier||{};const hasPat=(b.type==="case"||b.type==="op");
-  const eb=typeEyebrow(b.type);
+  // "OP" Eyebrow nur im Bearbeiten-Modus zeigen
+  const eb=(b.type==="case")?"Lehrfall":(b.type==="train"?"Fortbildung":"");
   const subLine=(hasPat&&_dd.pat)?(composeCardSub(_dd.pat)||b.sub||""):(b.sub||"");
   const allergyChip=(hasPat&&patHasAllergy(_dd.pat))?`<span class="allergy-chip">❗ Allergie</span>`:"";
-  const kontextChip=(hasPat&&_dd.pat&&(_dd.pat.kontext||"").trim())?`<span class="kontext-chip">ℹ Hinweis</span>`:"";
+  const kontextChip=(hasPat&&_dd.pat&&(_dd.pat.kontext||"").trim())?`<span class="kontext-chip">ℹ</span>`:"";
+  const cornerBadges=(allergyChip||kontextChip)?`<div class="blk-corner">${allergyChip}${kontextChip}</div>`:"";
   if(b.type==="case"||b.type==="op"||b.type==="train"){
-    node.innerHTML=`<div class="t">${tline}</div>${eb?`<div class="eb">${esc(eb)}</div>`:""}<div class="nm">${esc(b.title)}</div>${subLine?`<div class="sub">${esc(subLine)}</div>`:""}${allergyChip}${kontextChip}${badge}${(state.mode!=="edit"&&(b.type==="case"||b.type==="op"))?`<div class="hint2">▸ Details öffnen</div>`:""}`;
+    node.innerHTML=`${cornerBadges}<div class="t">${tline}</div>${eb?`<div class="eb">${esc(eb)}</div>`:""}<div class="nm">${esc(b.title)}</div>${subLine?`<div class="sub">${esc(subLine)}</div>`:""}${badge}`;
   }else{
     const lbl=b.title||CHANGE_LBL[b.kind||"wechsel"]||"Wechselzeit";
     node.innerHTML=`<div class="t">${tline}</div><div class="nm">${esc(lbl)}</div>${badge}`;
@@ -652,8 +869,7 @@ function renderBlock(b,c,base,lane){
       }
     }
   }
-  if(state.mode==="edit")attachDrag(node,b,c,base);
-  else if(b.type==="case"||b.type==="train"||b.type==="op"){node.classList.add("clickable");node.onclick=()=>openDossier(b,c);}
+  attachDrag(node,b,c,base);
   return node;
 }
 
@@ -744,18 +960,45 @@ function onDragCancel(){
 document.addEventListener("pointermove",onDragMove,{passive:false});
 document.addEventListener("pointerup",onDragUp);
 document.addEventListener("pointercancel",onDragCancel);
-function selectBlock(colId,blockId){state.selColId=null;state.selBlockId=blockId;renderBoard();renderInspector();}
-function selectColumn(colId){state.selColId=colId;state.selBlockId=null;renderBoard();renderInspector();}
+function selectBlock(colId,blockId){if(state.selBlockId!==blockId)state.editing=false;state.selColId=null;state.selBlockId=blockId;renderBoard();renderInspector();}
+function selectColumn(colId){state.selColId=colId;state.selBlockId=null;state.editing=false;renderBoard();renderInspector();}
+function closeInspector(){state.selBlockId=null;state.selColId=null;state.editing=false;renderBoard();renderInspector();}
 
 /* ===== Inspector ===== */
-function renderInspector(){const insp=$("#inspector");document.body.removeAttribute("data-edit-wide");if(state.mode!=="edit"){insp.innerHTML="";return;}if(state.selColId)return renderColInspector(insp);if(state.selBlockId)return renderBlockInspector(insp);insp.innerHTML=`<div class="insp-head"><div class="k">Editor</div><div class="ti">Nichts ausgewählt</div></div><div class="empty-insp">Lehrfall auf dem Plan anklicken, um ihn zu bearbeiten.<br><br>Oder oben „<b>+ Neuer Lehrfall</b>“ bzw. das „+“ im Saalkopf nutzen, um einen neuen Fall anzulegen. Ein neuer Lehrfall öffnet sich direkt im breiten Editor – mit sortierten medizinischen Feldern und ATA/OTA-Platzhaltern.</div>`;}
+function renderInspector(){const insp=$("#inspector");document.body.removeAttribute("data-edit-wide");if(state.selColId){document.body.setAttribute("data-insp-open","1");return renderColInspector(insp);}if(state.selBlockId){document.body.setAttribute("data-insp-open","1");return renderBlockInspector(insp);}document.body.removeAttribute("data-insp-open");insp.innerHTML="";}
 function field(label,inner,help){return `<div class="field"><label>${label}</label>${inner}${help?`<div class="help">${help}</div>`:""}</div>`;}
 function ta(id,val,ph){return `<textarea id="${id}" placeholder="${ph||""}">${esc(val)}</textarea>`;}
 function txt(id,val){return `<input type="text" id="${id}" value="${esc(val).replace(/"/g,'&quot;')}">`;}
 function mfield(label,inner,help,opt){return `<div class="med-field"><label>${label}${opt?`<span class="opt">${opt}</span>`:""}</label>${inner}${help?`<div class="mhelp">${help}</div>`:""}</div>`;}
+/* Readonly-Ansicht: Vitalzeichen als Monitor-Karte (RR rot · HF grün · SpO₂ blau · Temp gelb) */
+function vitalViewHtml(pat){
+  pat=normPat(pat);
+  const tiles=[];
+  if(pat.sys||pat.dia)tiles.push({cls:"c-red",lbl:"Blutdruck (RR)",val:(pat.sys||"–")+"/"+(pat.dia||"–"),unit:"mmHg"});
+  if(pat.hf)tiles.push({cls:"c-green",lbl:"Herzfrequenz",val:pat.hf,unit:"/min"});
+  if(pat.spo2)tiles.push({cls:"c-blue",lbl:"SpO₂",val:pat.spo2,unit:"%"});
+  if(pat.temp)tiles.push({cls:"c-yellow",lbl:"Temperatur",val:pat.temp,unit:"°C"});
+  const hint=(pat.vitalHinweis||"").trim();
+  if(!tiles.length&&!hint)return `<div class="vv-empty">Keine Vitalzeichen erfasst.</div>`;
+  return `<div class="vv-card">
+    <div class="vv-hd">Vitalzeichen vor Einschleusung</div>
+    ${tiles.length?`<div class="vv-metrics">${tiles.map(t=>`<div class="vvm ${t.cls}"><div class="vvm-lbl">${t.lbl}</div><div class="vvm-val">${esc(t.val)}<span class="vvm-unit">${t.unit}</span></div></div>`).join("")}</div>`:""}
+    ${hint?`<div class="vv-hint">⚠️ Kreislaufhinweis: ${esc(hint)}</div>`:""}
+  </div>`;
+}
+/* Readonly-Ansicht: Fallbericht + Lehrbezug als formatierte, abgegrenzte Blöcke */
+function roCaseGrid(d,bf,acc){
+  const secBlocks=BRIEF_SECTIONS.map(([h])=>{const v=(bf.map[h]||"").trim();return v?`<div class="ro-sec" style="--accent:${acc}"><div class="ro-sec-hd">${esc(h)}</div><div class="ro-sec-bd">${esc(v)}</div></div>`:"";}).join("");
+  const extraBlocks=(bf.extra||"").trim()?parseSecs(bf.extra).map(s=>`<div class="ro-sec" style="--accent:${acc}">${s.h?`<div class="ro-sec-hd">${esc(s.h)}</div>`:""}<div class="ro-sec-bd">${esc(s.p.join("\n"))}</div></div>`).join(""):"";
+  const brief=(secBlocks+extraBlocks)||`<div class="vv-empty">— keine Einträge —</div>`;
+  const lehr=(ttl,txtv,col)=>{const it=linesArr(txtv);return `<div class="ro-sec" style="--accent:${col}"><div class="ro-sec-hd">${ttl}</div>${it.length?`<ul class="ro-list" style="--pc:${col}">${it.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<div class="ro-sec-bd" style="color:var(--ink-faint)">— keine Einträge —</div>`}</div>`;};
+  return `<div class="ed-grid">
+    <div><section class="ed-card" style="--accent:${acc}"><h3>Fallbericht</h3>${brief}</section></div>
+    <div><section class="ed-card" style="--accent:#2E6FA6"><h3>Lehrbezug</h3>${lehr("Basis",d.gBasis,"#15524F")}${lehr("ATA",d.gAta,"#2E6FA6")}${lehr("OTA",d.gOta,"#6E5AA6")}</section></div>
+  </div>`;
+}
 function patCardHtml(d,acc){
-  const pat=d.pat=normPat(d.pat);
-  const Q=v=>esc(v||"").replace(/"/g,'&quot;');
+  const pat=d.pat=normPat(d.pat);  const Q=v=>esc(v||"").replace(/"/g,'&quot;');
   const optSex=SEX_OPTS.map(o=>`<option value="${o[0]}" ${pat.geschlecht===o[0]?"selected":""}>${o[1]}</option>`).join("");
   const optAsa=ASA_OPTS.map(v=>`<option value="${v}" ${pat.asa===v?"selected":""}>${v||"\u2014"}</option>`).join("");
   const optNark=NARK_OPTS.map(o=>`<option value="${o[0]}" ${pat.narkose===o[0]?"selected":""}>${o[1]}</option>`).join("");
@@ -764,45 +1007,73 @@ function patCardHtml(d,acc){
   const showAir=((pat.narkose==="lokal"||pat.narkose==="regional")&&(pat.atemweg==="et"||pat.atemweg==="lama"||pat.atemweg==="trach"));
   const allOn=patHasAllergy(pat)?"on":"";
   return `<section class="ed-card" style="--accent:${acc};margin-bottom:14px">
-       <h3>Patient & Narkose<span class="hint-r">Kurzprofil entsteht automatisch</span></h3>
-       <div class="pat-grid">
-         <div class="pat-f span2"><label>Fachabteilung</label><select id="p_fach">${optFach}</select></div>
-         <div class="pat-f span2"><label>Vorname</label><input type="text" id="p_vorname" value="${Q(pat.vorname)}"></div>
-         <div class="pat-f span2"><label>Nachname</label><input type="text" id="p_nachname" value="${Q(pat.nachname)}"></div>
-         <div class="pat-f"><label>Geburtsjahr</label><input type="text" inputmode="numeric" id="p_gj" value="${Q(pat.geburtsjahr)}" placeholder="1972"></div>
-         <div class="pat-f"><label>Geschlecht</label><select id="p_sex">${optSex}</select></div>
-         <div class="pat-f span2"><label>ASA</label><select id="p_asa">${optAsa}</select></div>
-         <div class="pat-f span2"><label>An\u00e4sthesieverfahren</label><select id="p_nark">${optNark}</select></div>
-         <div class="pat-f span2"><label>Atemwegssicherung</label><select id="p_air">${optAir}</select></div>
-         <div class="pat-f span2" id="airHintWrap" style="${showAir?'':'display:none'}"><label>Hinweis</label><div class="air-hint">\u26a0 Atemwegssicherung passt evtl. nicht zur Narkoseart (Lokal-/Regionalan\u00e4sthesie).</div></div>
-         <div class="pat-f span4" id="narkSonstWrap" style="${pat.narkose==='sonstige'?'':'display:none'}"><label>Beschreibung An\u00e4sthesie \u201eSonstige\u201c</label><input type="text" id="p_nark_sonst" value="${Q(pat.narkoseSonstige)}" placeholder="z. B. Analgosedierung / Kombinationsverfahren"></div>
-         <div class="pat-f span4" id="airSonstWrap" style="${pat.atemweg==='sonstige'?'':'display:none'}"><label>Beschreibung Atemweg \u201eSonstige\u201c</label><input type="text" id="p_air_sonst" value="${Q(pat.atemwegSonstige)}" placeholder="z. B. supraglottische Atemwegshilfe / Maskenbeatmung"></div>
-         <div class="pat-f span4"><label>Zugangsmanagement</label><input type="text" id="p_zuggang" value="${Q(pat.zuggang)}" placeholder="z. B. pvK 18G linke AC, ggf. ZVK rechts geplant"></div>
-         <div class="pat-f span4 allergy-input ${allOn}" id="allergyWrap"><label>Allergien</label><input type="text" id="p_all" value="${Q(pat.allergien)}" placeholder="z. B. Penicillin \u2013 leer lassen, wenn keine"><div class="mhelp">Bei Eintrag erscheint im Fallfenster und auf der Plankarte eine rote Warnung mit \u2757.</div></div>
-         <div class="pat-f span4"><label>Weitere relevante Hinweise <span class="opt" style="font-family:Inter;text-transform:none;letter-spacing:0;font-weight:400">f\u00fcr den Versorgungskontext</span></label><textarea id="p_kontext" style="min-height:46px">${esc(pat.kontext||"")}</textarea><div class="mhelp">z. B. Schrittmacher-Patient, geistige Behinderung, blind, Adipositas per magna, Sprachbarriere \u2026</div></div>
+       <div class="pat-tabs">
+         <button class="pat-tab-btn on" data-pt="patient">Patientendaten</button>
+         <button class="pat-tab-btn" data-pt="narkose">Narkose</button>
+         <button class="pat-tab-btn" data-pt="vitals">Vitalzeichen</button>
+         <button class="pat-tab-btn" data-pt="labor">Labor</button>
        </div>
-     </section>
-     <section class="ed-card" style="--accent:${acc};margin-bottom:14px">
-       <h3>Vitalzeichen <span class="hint-r">vor OP-Einschleusung</span></h3>
-       <div class="pat-grid">
-         <div class="pat-f"><label>Systole (mmHg)</label><input type="text" inputmode="numeric" id="p_sys" value="${Q(pat.sys)}" placeholder="128"></div>
-         <div class="pat-f"><label>Diastole (mmHg)</label><input type="text" inputmode="numeric" id="p_dia" value="${Q(pat.dia)}" placeholder="82"></div>
-         <div class="pat-f"><label>HF (/min)</label><input type="text" inputmode="numeric" id="p_hf" value="${Q(pat.hf)}" placeholder="72"></div>
-         <div class="pat-f"><label>SpO₂ (%)</label><input type="text" inputmode="numeric" id="p_spo2" value="${Q(pat.spo2)}" placeholder="98"></div>
-         <div class="pat-f span2"><label>Temperatur (°C)</label><input type="text" inputmode="decimal" id="p_temp" value="${Q(pat.temp)}" placeholder="36,7"></div>
-         <div class="pat-f span2"><label>Kreislaufhinweis <span class="opt" style="font-family:Inter;text-transform:none;letter-spacing:0;font-weight:400">erscheint im Kurzprofil bei Auffälligkeit</span></label><input type="text" id="p_vital_hinweis" value="${Q(pat.vitalHinweis)}" placeholder="z. B. Hypertonie bekannt – leer lassen wenn unauffällig"></div>
+       <div class="pat-tab-pan on" id="pat-pan-patient">
+         <div class="pat-grid">
+           <div class="pat-f span2"><label>Fachabteilung</label><select id="p_fach">${optFach}</select></div>
+           <div class="pat-f span2"><label>Vorname</label><input type="text" id="p_vorname" value="${Q(pat.vorname)}"></div>
+           <div class="pat-f span2"><label>Nachname</label><input type="text" id="p_nachname" value="${Q(pat.nachname)}"></div>
+           <div class="pat-f"><label>Geburtsjahr</label><input type="text" inputmode="numeric" id="p_gj" value="${Q(pat.geburtsjahr)}" placeholder="1972"></div>
+           <div class="pat-f"><label>Geschlecht</label><select id="p_sex">${optSex}</select></div>
+           <div class="pat-f"><label>Größe <span class="pat-unit">cm</span></label><div class="input-unit"><input type="text" inputmode="numeric" id="p_groesse" value="${Q(pat.groesse)}" placeholder="175"></div></div>
+           <div class="pat-f"><label>Gewicht <span class="pat-unit">kg</span></label><div class="input-unit"><input type="text" inputmode="numeric" id="p_gewicht" value="${Q(pat.gewicht)}" placeholder="75"></div></div>
+           <div class="pat-f span2"><label>BMI <span class="opt">autom. berechnet</span></label><div class="bmi-val" id="p_bmi_disp">${calcBMIDisplay(pat.groesse,pat.gewicht)}</div></div>
+           <div class="pat-f span4 allergy-input ${allOn}" id="allergyWrap"><label>Allergien</label><input type="text" id="p_all" value="${Q(pat.allergien)}" placeholder="z. B. Penicillin \u2013 leer lassen, wenn keine"><div class="mhelp">Bei Eintrag erscheint auf der Plankarte \u2757 und im Detailfenster eine rote Warnung.</div></div>
+           <div class="pat-f span4"><label>Weitere relevante Hinweise</label><textarea id="p_kontext" style="min-height:46px">${esc(pat.kontext||"")}</textarea><div class="mhelp">z. B. Schrittmacher, Adipositas, Sprachbarriere \u2026</div></div>
+         </div>
        </div>
-       <div class="kurz-preview"><span class="kp-lbl">Kurzprofil</span><span class="kp-text" id="kp_text">${esc(composeMeta(pat))}</span></div>
+       <div class="pat-tab-pan" id="pat-pan-narkose">
+         <div class="pat-grid">
+           <div class="pat-f span2"><label>ASA</label><select id="p_asa">${optAsa}</select></div>
+           <div class="pat-f span2"><label>An\u00e4sthesieverfahren</label><select id="p_nark">${optNark}</select></div>
+           <div class="pat-f span4" id="narkSonstWrap" style="${pat.narkose==='sonstige'?'':'display:none'}"><label>Beschreibung An\u00e4sthesie</label><input type="text" id="p_nark_sonst" value="${Q(pat.narkoseSonstige)}" placeholder="z. B. Analgosedierung"></div>
+           <div class="pat-f span2"><label>Atemwegssicherung</label><select id="p_air">${optAir}</select></div>
+           <div class="pat-f span4" id="airHintWrap" style="${showAir?'':'display:none'}"><div class="air-hint">\u26a0 Atemwegssicherung passt evtl. nicht zur Narkoseart.</div></div>
+           <div class="pat-f span4" id="airSonstWrap" style="${pat.atemweg==='sonstige'?'':'display:none'}"><label>Beschreibung Atemweg</label><input type="text" id="p_air_sonst" value="${Q(pat.atemwegSonstige)}" placeholder="z. B. supraglottische Atemwegshilfe"></div>
+           <div class="pat-f span4" id="rsiWrap" style="${pat.atemweg==='et'?'':'display:none'}"><label class="checkbox-label"><input type="checkbox" id="p_rsi" ${pat.rsi?'checked':''} style="width:auto;margin-right:6px;accent-color:var(--teal-700)"> RSI (Rapid Sequence Induction) \u2013 Einleitung auf n\u00fcchternen Magen / Aspirationsschutz</label></div>
+           <div class="pat-f span2"><label>Mallampati Score</label><select id="p_mallampati"><option value="">\u2014 nicht bewertet \u2014</option><option value="I"${pat.mallampati==='I'?' selected':''}>Mallampati I</option><option value="II"${pat.mallampati==='II'?' selected':''}>Mallampati II</option><option value="III"${pat.mallampati==='III'?' selected':''}>Mallampati III</option><option value="IV"${pat.mallampati==='IV'?' selected':''}>Mallampati IV</option></select></div>
+           <div class="pat-f span4"><label>Airway Assessment / Besonderheiten</label><input type="text" id="p_airway_note" value="${Q(pat.airwayNote||'')}" placeholder="z. B. eingeschränkte Mundöffnung, bekannte schwierige Intubation..."></div>
+           <div class="pat-f span2"><label>Planungstitel <span class="opt">frei w\u00e4hlbar</span></label><input type="text" id="p_narkose_plan_titel" value="${Q(pat.narkosePlanungTitel)}" placeholder="z. B. Besondere Einleitungshinweise"></div>
+           <div class="pat-f span4"><label>Narkoseplanung / Besondere Anweisungen</label><textarea id="p_narkose_plan" style="min-height:60px">${esc(pat.narkosePlanung||"")}</textarea><div class="mhelp">Erscheint in der Detailansicht unter den Narkose-Infos.</div></div>
+         </div>
+       </div>
+       <div class="pat-tab-pan" id="pat-pan-vitals">
+         ${vitalViewHtml(pat)}
+         <div class="pat-grid">
+           <div class="pat-f"><label>Systole (mmHg)</label><input type="text" inputmode="numeric" id="p_sys" value="${Q(pat.sys)}" placeholder="128"></div>
+           <div class="pat-f"><label>Diastole (mmHg)</label><input type="text" inputmode="numeric" id="p_dia" value="${Q(pat.dia)}" placeholder="82"></div>
+           <div class="pat-f"><label>HF (/min)</label><input type="text" inputmode="numeric" id="p_hf" value="${Q(pat.hf)}" placeholder="72"></div>
+           <div class="pat-f"><label>SpO\u2082 (%)</label><input type="text" inputmode="numeric" id="p_spo2" value="${Q(pat.spo2)}" placeholder="98"></div>
+           <div class="pat-f span2"><label>Temperatur (\u00b0C)</label><input type="text" inputmode="decimal" id="p_temp" value="${Q(pat.temp)}" placeholder="36,7"></div>
+           <div class="pat-f span2"><label>Kreislaufhinweis</label><input type="text" id="p_vital_hinweis" value="${Q(pat.vitalHinweis)}" placeholder="z. B. Hypertonie bekannt"></div>
+         </div>
+         <div class="kurz-preview"><span class="kp-lbl">Kurzprofil</span><span class="kp-text" id="kp_text">${esc(composeMeta(pat))}</span></div>
+       </div>
+       <div class="pat-tab-pan" id="pat-pan-labor">
+         <div class="pat-grid">
+           <div class="pat-f span4"><label class="lab-cat">\ud83e\uddea Blutbild</label><textarea id="d_labor_bb" style="min-height:44px" placeholder="Hb g/dl \u00b7 Hkt % \u00b7 Leukozyten /\u00b5l \u00b7 Thrombozyten /\u00b5l \u2026">${esc(d&&d.laborBlutbild||"")}</textarea></div>
+           <div class="pat-f span4"><label class="lab-cat">\ud83e\uddd9 Gerinnung</label><textarea id="d_labor_ger" style="min-height:44px" placeholder="INR \u00b7 Quick % \u00b7 aPTT s \u00b7 Fibrinogen g/l \u00b7 D-Dimere \u2026">${esc(d&&d.laborGerinnung||"")}</textarea></div>
+           <div class="pat-f span4"><label class="lab-cat">\ud83d\udd2c Klinische Chemie</label><textarea id="d_labor_chem" style="min-height:44px" placeholder="Na+ mmol/l \u00b7 K+ mmol/l \u00b7 Krea mg/dl \u00b7 Harnstoff \u00b7 GOT \u00b7 GPT \u00b7 CRP \u00b7 Laktat mmol/l \u2026">${esc(d&&d.laborChem||"")}</textarea></div>
+           <div class="pat-f span4"><label class="lab-cat">\ud83d\udca8 BGA</label><textarea id="d_labor_bga" style="min-height:44px" placeholder="pH \u00b7 pCO\u2082 mmHg \u00b7 pO\u2082 \u00b7 BE mmol/l \u00b7 HCO\u2083\u207b \u00b7 Laktat \u00b7 Hb \u2026">${esc(d&&d.laborBga||"")}</textarea></div>
+           <div class="pat-f span4"><label class="lab-cat">\u2764\ufe0f Spezialwerte</label><textarea id="d_labor_sonstig" style="min-height:44px" placeholder="Troponin I/T \u00b7 NT-proBNP \u00b7 Procalcitonin \u00b7 Lipase \u00b7 TSH \u2026">${esc(d&&d.laborSonstig||"")}</textarea></div>
+         </div>
+       </div>
      </section>`;
 }
 
 function renderColInspector(insp){
   const p=activePlan();const c=p.columns.find(x=>x.id===state.selColId);if(!c){state.selColId=null;return renderInspector();}
-  insp.innerHTML=`<div class="insp-head"><div class="k">Saal / Spalte</div><div class="ti">${esc(c.saal)}</div></div><div class="insp-body">
+  insp.innerHTML=`<div class="insp-head"><div class="ed-head-acts" style="top:12px;right:12px"><button class="eh-btn icon" id="c_close" title="Schließen">✕</button></div><div class="k">Saal / Spalte</div><div class="ti">${esc(c.saal)}</div></div><div class="insp-body">
     ${field("Saal-Kürzel",txt("c_saal",c.saal))}
     ${field("Fachgebiet",txt("c_fach",c.fach))}
     ${field("Farbe",`<input type="color" id="c_color" value="${c.accent}"><div class="swatches" id="c_sw"></div>`)}
     <div class="insp-actions"><button class="btn sm" id="c_left">◀ links</button><button class="btn sm" id="c_right">rechts ▶</button><button class="btn sm danger" id="c_del">Spalte löschen</button></div></div>`;
+  $("#c_close").onclick=closeInspector;
   const sw=$("#c_sw");PALETTE.forEach(col=>{const b=document.createElement("button");b.className="sw";b.style.background=col;b.setAttribute("aria-pressed",col.toLowerCase()===c.accent.toLowerCase());b.onclick=()=>{c.accent=col;save();renderBoard();renderSaalbar();renderColInspector(insp);};sw.appendChild(b);});
   $("#c_saal").oninput=e=>{c.saal=e.target.value;save();renderBoard();renderSaalbar();};
   $("#c_fach").oninput=e=>{c.fach=e.target.value;save();renderBoard();};
@@ -823,6 +1094,7 @@ function renderBlockInspector(insp){
   const statusOpts=STATUS.map(st=>`<option value="${st[0]}" ${b.status===st[0]?"selected":""}>${st[1]}</option>`).join("");
   const colored=(isCase||isOp||isTrain);
   const acc=accentOf(b,c);
+  const ro=!state.editing;
   const q=v=>esc(v||"").replace(/"/g,'&quot;');
   const accentCell=colored?`<div class="cell"><label>Fachfarbe</label><input type="color" id="b_accent" value="${b.accent||c.accent}"></div>`:"";
   const bar=`<div class="ed-bar">
@@ -841,9 +1113,16 @@ function renderBlockInspector(insp){
     const extraField=bf.extra?mfield("Sonstiges / weitere Abschnitte",`<textarea id="d_brief_extra">${esc(bf.extra)}</textarea>`,"Eine Zeile, die mit \u201e# Titel\u201c beginnt, wird zu einer eigenen Zwischen\u00fcberschrift."):`<textarea id="d_brief_extra" style="display:none"></textarea>`;
     const isPh=t=>/^lorem ipsum/i.test((t||"").trim());
     bodyHtml=`
-     <div class="med-field"><label>Titel des Lehrfalls</label><input type="text" id="b_title" value="${q(b.title)}"></div>
+     <section class="ed-card" style="--accent:${acc};margin-bottom:14px">
+       <h3>OP-Verfahren</h3>
+       <div class="pat-grid">
+         <div class="pat-f span4"><label>Geplantes OP-Verfahren <span class="hint-r">erscheint als Titel auf der Plankarte</span></label><input type="text" id="b_title" value="${q(b.title)}"></div>
+         <div class="pat-f span2"><label>Bemerkungen</label><textarea id="d_bemerkungen" style="min-height:46px">${esc(d.bemerkungen||"")}</textarea></div>
+         <div class="pat-f span2"><label>Histologien</label><input type="text" id="d_histologien" value="${q(d.histologien||"")}"></div>
+       </div>
+     </section>
      ${patCardHtml(d,acc)}
-     <div class="ed-grid">
+     ${ro?roCaseGrid(d,bf,acc):`<div class="ed-grid">
        <div>
          <section class="ed-card" style="--accent:${acc}">
            <h3>Fallbericht</h3>
@@ -859,29 +1138,22 @@ function renderBlockInspector(insp){
            ${mfield(`OTA${isPh(d.gOta)?'<span class="badge-ph">Platzhalter</span>':''}`,`<textarea id="d_ota">${esc(d.gOta||"")}</textarea>`)}
          </section>
        </div>
-     </div>`;
+     </div>`}`;
   }else if(isOp){
     const d=b.dossier&&b.dossier.kind==="op"?b.dossier:(b.dossier=newOpDoss());
-    bodyHtml=`
-     <div class="med-field"><label>Titel des Eingriffs</label><input type="text" id="b_title" value="${q(b.title)}"></div>
-     ${patCardHtml(d,acc)}`;
+    bodyHtml=`<section class="ed-card" style="--accent:${acc};margin-bottom:14px">  <h3>OP-Verfahren</h3>  <div class="pat-grid">    <div class="pat-f span4"><label>Geplantes OP-Verfahren <span class="hint-r">erscheint als Titel auf der Plankarte</span></label><input type="text" id="b_title" value="${q(b.title)}"></div>    <div class="pat-f span2"><label>Bemerkungen</label><textarea id="d_bemerkungen" style="min-height:46px">${esc(d.bemerkungen||"")}</textarea></div>    <div class="pat-f span2"><label>Histologien</label><input type="text" id="d_histologien" value="${q(d.histologien||"")}"></div>  </div></section>${patCardHtml(d,acc)}`;
   }else if(isTrain){
     const d=b.dossier&&b.dossier.kind==="train"?b.dossier:(b.dossier=newTrainDoss());
+    // Migration: ältere Felder -> inhalt
+    if(!d.inhalt&&(d.descText||d.lernzieleText||d.inhalteText)){
+      d.inhalt=[d.descText,d.lernzieleText,d.inhalteText].filter(Boolean).join("\n\n");
+    }
     bodyHtml=`
-     <div class="med-field"><label>Titel der Einheit</label><input type="text" id="b_title" value="${q(b.title)}"></div>
-     <div class="med-field"><label>Untertitel auf der Plankarte <span class="opt">optional</span></label><input type="text" id="b_sub" value="${q(b.sub)}"></div>
-     <div class="ed-grid">
-       <div><section class="ed-card" style="--accent:${acc}">
-         <h3>Inhalt</h3>
-         ${mfield("Kopfzeile / Meta",`<input type="text" id="d_meta" value="${q(d.metaText)}">`)}
-         ${mfield("Inhalt der Einheit",`<textarea id="d_desc" class="tall">${esc(d.descText||"")}</textarea>`)}
-       </section></div>
-       <div><section class="ed-card" style="--accent:#2E6FA6">
-         <h3>Aufbau<span class="hint-r">1 Eintrag je Zeile</span></h3>
-         ${mfield("Lernziele",`<textarea id="d_lz" class="tall">${esc(d.lernzieleText||"")}</textarea>`)}
-         ${mfield("Inhalte (Curriculum)",`<textarea id="d_inhalte" class="tall">${esc(d.inhalteText||"")}</textarea>`,"Diese Punkte bilden sp\u00e4ter den Curriculum-Inhalt.")}
-       </section></div>
-     </div>`;
+     <div class="med-field"><label>Titel der Fortbildung</label><input type="text" id="b_title" value="${q(b.title)}"></div>
+     <section class="ed-card" style="--accent:${acc};margin-top:14px">
+       <h3>Inhalt</h3>
+       ${mfield("Geplanter Fortbildungsinhalt",`<textarea id="d_train_inhalt" class="tall" placeholder="Themen, geplante Inhalte, Lernziele, Referenten...">${esc(d.inhalt||"")}</textarea>`)}
+     </section>`;
   }else{
     bodyHtml=`
      <div class="med-field"><label>Bezeichnung <span class="opt">frei w\u00e4hlbar \u2013 erscheint als Titel auf der Plankarte</span></label><input type="text" id="b_title" value="${q(b.title||'')}"><div class="mhelp">Leer lassen f\u00fcr \u201eWechselzeit\u201c.</div></div>`;
@@ -889,21 +1161,31 @@ function renderBlockInspector(insp){
 
   const headK=isCase?'Lehrfall':(isOp?'OP':(isTrain?'Fortbildung':'Wechselzeit'));
   const headTi=isChange?(b.title||CHANGE_LBL[b.kind||"wechsel"]||"Wechselzeit"):((esc(b.title))||"(ohne Titel)");
-  insp.innerHTML=`<div class="ed-head"><div class="k">${esc(c.saal)} \u00b7 ${headK}</div><div class="ti">${headTi}</div></div>
-   <div class="ed-body">
+  insp.style.setProperty('--ed-acc', acc);
+  const isExportable=(isCase||isOp||isTrain);
+  insp.innerHTML=`<div class="ed-head" style="background:${esc(acc)};padding-right:200px">
+    <div class="ed-head-acts">
+      ${isExportable?`<button class="eh-btn icon" id="eh_export" title="Fall exportieren">\u2913</button>`:""}
+      <button class="eh-btn${ro?"":" prim"}" id="eh_edit" title="${ro?"Bearbeiten freischalten":"Bearbeiten beenden"}">${ro?"\u270e Bearbeiten":"\u2713 Fertig"}</button>
+      <button class="eh-btn icon" id="eh_close" title="Fall schlie\u00dfen">\u2715</button>
+    </div>
+    <div class="k">${esc(c.saal)} \u00b7 ${headK}</div><div class="ti">${headTi}</div></div>
+   <div class="ed-body${ro?" view-readonly":""}">
      ${bar}
+     ${(!ro&&(isCase||isOp))?`<div class="quick-status"><button class="qs-btn${b.status==='cancelled'?' act':''}" id="b_cancel">\u2298 Absagen</button><button class="qs-btn${b.status==='unplanned'?' act':''}" id="b_unplan">\u26a1 Au\u00dferplanm\u00e4\u00dfig</button></div>`:''}
      ${bodyHtml}
-     <div class="ed-actions"><button class="btn sm" id="b_cancel">\u2298 Absagen</button><button class="btn sm" id="b_unplan">\u26a1 Au\u00dferplanm\u00e4\u00dfig</button><button class="btn sm" id="b_dup">\u29c9 Duplizieren</button>${(isCase||isOp||isTrain)?`<button class="btn sm" id="b_export">\u2913 Fall exportieren</button>`:""}<button class="btn sm danger" id="b_del">Fall l\u00f6schen</button></div>
+     ${ro?"":`<div class="ed-actions"><button class="btn sm" id="b_dup">\u29c9 Duplizieren</button>${(isCase||isOp||isTrain)?`<button class="btn sm" id="b_export">\u2913 Fall exportieren</button>`:""}<button class="btn sm danger" id="b_del">Fall l\u00f6schen</button></div>`}
    </div>`;
+  insp.querySelector("#eh_edit").onclick=()=>{const st=insp.scrollTop;state.editing=!state.editing;renderBlockInspector(insp);insp.scrollTop=st;};
+  insp.querySelector("#eh_close").onclick=closeInspector;
 
   const upd=()=>{save();renderBoard();};
   const on=(id,ev,fn)=>{const e=$("#"+id);if(e)e[ev]=fn;};
   on("b_type","onchange",e=>{b.type=e.target.value;const cc=(b.type==="case"||b.type==="op"||b.type==="train");if(cc&&!b.accent)b.accent=c.accent;if(b.type==="case"&&(!b.dossier||b.dossier.kind!=="case"))b.dossier=newCaseDoss();if(b.type==="op"&&(!b.dossier||b.dossier.kind!=="op"))b.dossier=newOpDoss();if(b.type==="train"&&(!b.dossier||b.dossier.kind!=="train"))b.dossier=newTrainDoss();if(b.type==="change"){if(!b.kind)b.kind="wechsel";const dur=toMin(b.end)-toMin(b.start);if(dur>20){b.end=fromMin(toMin(b.start)+20);}}upd();renderInspector();});
   on("b_status","onchange",e=>{b.status=e.target.value;upd();});
-  // Zwei-Schritt-Zeitpicker
+  // Analoguhr-Zeitpicker
   const updateBT=(isStart)=>{const H=parseInt((isStart?$("#b_startH"):$("#b_endH")).value||"0");const M=parseInt((isStart?$("#b_startM"):$("#b_endM")).value||"0");if(isStart)b.start=fromMin(H*60+M);else b.end=fromMin(H*60+M);upd();};
-  ["b_startH","b_startM"].forEach(id=>{const el=$("#"+id);if(el)el.onchange=()=>updateBT(true);});
-  ["b_endH","b_endM"].forEach(id=>{const el=$("#"+id);if(el)el.onchange=()=>updateBT(false);});
+  insp.querySelectorAll('.time-btn').forEach(btn=>{btn.onclick=e=>{e.stopPropagation();const hId=btn.dataset.hId,mId=btn.dataset.mId,isStart=(hId==='b_startH'),h=parseInt(btn.dataset.h||7),m=parseInt(btn.dataset.m||0);openClockPicker(btn,fromMin(h*60+m),nv=>{const[nh,nm]=nv.split(':').map(Number);const hEl=document.getElementById(hId),mEl=document.getElementById(mId);if(hEl)hEl.value=nh;if(mEl)mEl.value=nm;btn.dataset.h=nh;btn.dataset.m=nm;btn.textContent=nv;updateBT(isStart);});};});
   on("b_title","oninput",e=>{b.title=e.target.value;const ti=insp.querySelector(".ed-head .ti");if(ti)ti.textContent=b.title||(isChange?"Wechselzeit":"(ohne Titel)");upd();});
   on("b_sub","oninput",e=>{b.sub=e.target.value;upd();});
   on("b_accent","oninput",e=>{b.accent=e.target.value;upd();});
@@ -912,31 +1194,38 @@ function renderBlockInspector(insp){
   on("b_dup","onclick",()=>{const copy=JSON.parse(JSON.stringify(b));copy.id=uid();copy.status="unplanned";copy.grp="";const i=c.blocks.indexOf(b);c.blocks.splice(i+1,0,copy);state.selBlockId=copy.id;upd();renderInspector();});
   on("b_del","onclick",()=>{if(confirm("Fall / Block l\u00f6schen?")){c.blocks=c.blocks.filter(x=>x.id!==b.id);state.selBlockId=null;upd();renderInspector();}});
   on("b_export","onclick",()=>exportCase(b));
-
+  const ehExp=insp.querySelector("#eh_export");if(ehExp)ehExp.onclick=()=>exportCase(b);
+  // Pat/Narkose/Vitals Sub-Tabs
+  insp.querySelectorAll('.pat-tab-btn').forEach(btn=>{btn.onclick=()=>{const sec=btn.closest('section');sec.querySelectorAll('.pat-tab-btn').forEach(b=>b.classList.toggle('on',b===btn));sec.querySelectorAll('.pat-tab-pan').forEach(p=>p.classList.toggle('on',p.id==='pat-pan-'+btn.dataset.pt));};});
   const bindD=(id,key)=>{const e=$("#"+id);if(e)e.oninput=ev=>{b.dossier[key]=ev.target.value;save();};};
   if(hasPat){
-    if(isCase)["d_basis:gBasis","d_ata:gAta","d_ota:gOta"].forEach(sp=>{const[i,k]=sp.split(":");bindD(i,k);});
+    if(isCase){["d_basis:gBasis","d_ata:gAta","d_ota:gOta"].forEach(sp=>{const[i,k]=sp.split(":");bindD(i,k);});}
+    bindD("d_bemerkungen","bemerkungen");bindD("d_histologien","histologien");bindD("d_labor","laborText");
+    bindD("d_labor_bb","laborBlutbild");bindD("d_labor_ger","laborGerinnung");bindD("d_labor_chem","laborChem");bindD("d_labor_bga","laborBga");bindD("d_labor_sonstig","laborSonstig");
     if(!b.dossier.pat)b.dossier.pat=normPat();
     const refreshPat=()=>{const pt=b.dossier.pat;b.dossier.metaText=composeMeta(pt);b.sub=composeCardSub(pt);
       const kp=$("#kp_text");if(kp)kp.textContent=b.dossier.metaText;
       const aw=$("#allergyWrap");if(aw)aw.classList.toggle("on",patHasAllergy(pt));
       const nw=$("#narkSonstWrap");if(nw)nw.style.display=(pt.narkose==="sonstige")?"":"none";
       const asw=$("#airSonstWrap");if(asw)asw.style.display=(pt.atemweg==="sonstige")?"":"none";
+      const rw=$("#rsiWrap");if(rw)rw.style.display=(pt.atemweg==="et")?"":"none";
+      const bmiEl=$("#p_bmi_disp");if(bmiEl)bmiEl.innerHTML=calcBMIDisplay(pt.groesse,pt.gewicht);
       const ah=$("#airHintWrap");if(ah)ah.style.display=((pt.narkose==="lokal"||pt.narkose==="regional")&&(pt.atemweg==="et"||pt.atemweg==="lama"||pt.atemweg==="trach"))?"":"none";
       save();renderBoard();};
-    [["p_fach","fach"],["p_vorname","vorname"],["p_nachname","nachname"],["p_gj","geburtsjahr"],["p_sex","geschlecht"],["p_asa","asa"],["p_nark","narkose"],["p_nark_sonst","narkoseSonstige"],["p_air","atemweg"],["p_air_sonst","atemwegSonstige"],["p_zuggang","zuggang"],["p_all","allergien"],["p_kontext","kontext"],["p_sys","sys"],["p_dia","dia"],["p_hf","hf"],["p_spo2","spo2"],["p_temp","temp"],["p_vital_hinweis","vitalHinweis"]].forEach(([id,k])=>{const e=$("#"+id);if(e){const ev=(e.tagName==="SELECT")?"onchange":"oninput";e[ev]=x=>{b.dossier.pat[k]=x.target.value;refreshPat();};}});
+    [["p_fach","fach"],["p_vorname","vorname"],["p_nachname","nachname"],["p_gj","geburtsjahr"],["p_sex","geschlecht"],["p_asa","asa"],["p_nark","narkose"],["p_nark_sonst","narkoseSonstige"],["p_air","atemweg"],["p_air_sonst","atemwegSonstige"],["p_all","allergien"],["p_kontext","kontext"],["p_mallampati","mallampati"],["p_airway_note","airwayNote"],["p_narkose_plan_titel","narkosePlanungTitel"],["p_narkose_plan","narkosePlanung"],["p_groesse","groesse"],["p_gewicht","gewicht"],["p_sys","sys"],["p_dia","dia"],["p_hf","hf"],["p_spo2","spo2"],["p_temp","temp"],["p_vital_hinweis","vitalHinweis"]].forEach(([id,k])=>{const e=$("#"+id);if(e){const ev=(e.tagName==="SELECT")?"onchange":"oninput";e[ev]=x=>{b.dossier.pat[k]=x.target.value;refreshPat();};}});
+    const rsiEl=$("#p_rsi");if(rsiEl)rsiEl.onchange=x=>{b.dossier.pat.rsi=x.target.checked;refreshPat();};
   }
   if(isCase){
     const recompose=()=>{const map={};BRIEF_SECTIONS.forEach((sec,i)=>{const el=$("#d_brief_"+i);if(el)map[sec[0]]=el.value;});const ex=$("#d_brief_extra");b.dossier.arztbriefText=fieldsToBrief(map,ex?ex.value:"");save();};
     BRIEF_SECTIONS.forEach((sec,i)=>{const el=$("#d_brief_"+i);if(el)el.oninput=recompose;});
     const ex=$("#d_brief_extra");if(ex)ex.oninput=recompose;
   }
-  if(isTrain)["d_meta:metaText","d_desc:descText","d_lz:lernzieleText","d_inhalte:inhalteText"].forEach(sp=>{const[i,k]=sp.split(":");bindD(i,k);});
+  if(isTrain)bindD("d_train_inhalt","inhalt");
 }
 
 /* ===== Aktionen ===== */
-function addBlock(colId){const p=activePlan();const c=p.columns.find(x=>x.id===colId);if(!c)return;let sm=toMin(p.dayStart);if(c.blocks.length){const last=c.blocks.reduce((a,b)=>toMin(b.end)>toMin(a.end)?b:a);sm=toMin(last.end);}const b={id:uid(),type:"case",status:"planned",start:fromMin(sm),end:fromMin(sm+90),title:"Neuer Lehrfall",sub:"",accent:c.accent,dossier:newCaseDoss()};c.blocks.push(b);state.selColId=null;state.selBlockId=b.id;save();renderBoard();renderInspector();}
-function addCaseQuick(){const p=activePlan();const col=p.columns.find(c=>!c.hidden)||p.columns[0];if(!col){alert("Bitte zuerst einen Saal anlegen.");return;}if(state.mode!=="edit"){state.mode="edit";document.body.dataset.mode="edit";renderToolbar();renderHint();}addBlock(col.id);}
+function addBlock(colId){const p=activePlan();const c=p.columns.find(x=>x.id===colId);if(!c)return;let sm=toMin(p.dayStart);if(c.blocks.length){const last=c.blocks.reduce((a,b)=>toMin(b.end)>toMin(a.end)?b:a);sm=toMin(last.end);}const b={id:uid(),type:"op",status:"planned",start:fromMin(sm),end:fromMin(sm+90),title:"Neue OP",sub:"",accent:c.accent,grp:"",dossier:newOpDoss()};c.blocks.push(b);state.selColId=null;state.selBlockId=b.id;state.editing=true;save();renderBoard();renderInspector();}
+function addCaseQuick(){const p=activePlan();const col=p.columns.find(c=>!c.hidden)||p.columns[0];if(!col){alert("Bitte zuerst einen Saal anlegen.");return;}addBlock(col.id);}
 function addColumn(){const p=activePlan();p.columns.push({id:uid(),saal:"Saal "+(p.columns.length+1),fach:"Neues Fachgebiet",accent:PALETTE[p.columns.length%PALETTE.length],hidden:false,blocks:[]});save();renderBoard();renderSaalbar();}
 function newPlan(){const pid=uid();state.plans[pid]={id:pid,title:"Neuer Tagesplan",dayStart:"07:00",dayEnd:"16:30",columns:[{id:uid(),saal:"Saal 1",fach:"Fachgebiet",accent:PALETTE[0],hidden:false,blocks:[]}]};state.activePlanId=pid;state.selBlockId=null;state.selColId=null;const t=prompt("Titel des neuen Plans:","Neuer Tagesplan");if(t)state.plans[pid].title=t;save();renderAll();}
 function dupPlan(){const src=activePlan();const copy=JSON.parse(JSON.stringify(src));copy.id=uid();copy.title=src.title+" (Kopie)";copy.columns.forEach(c=>{c.id=uid();c.blocks.forEach(b=>b.id=uid());});state.plans[copy.id]=copy;state.activePlanId=copy.id;state.selBlockId=null;state.selColId=null;save();renderAll();}
@@ -945,7 +1234,7 @@ function renamePlan(){const p=activePlan();const t=prompt("Plan-Titel:",p.title)
 
 function exportJSON(){const data=JSON.stringify({plans:state.plans,activePlanId:state.activePlanId},null,2);const blob=new Blob([data],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(activePlan().title||"op-plan").replace(/[^\w\-]+/g,"_")+".json";document.body.appendChild(a);a.click();a.remove();}
 function exportCase(b){const data=JSON.stringify({type:"opcase",version:1,block:b},null,2);const blob=new Blob([data],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=("fall-"+(b.title||"export")).replace(/[^\w\-]+/g,"_").slice(0,60)+".json";document.body.appendChild(a);a.click();a.remove();}
-function addImportedCase(block){const p=activePlan();const col=p.columns.find(c=>!c.hidden)||p.columns[0];if(!col){alert("Bitte zuerst einen Saal anlegen.");return;}const nb=JSON.parse(JSON.stringify(block));nb.id=uid();nb.grp="";if(nb.type==="case"){if(!nb.dossier||nb.dossier.kind!=="case")nb.dossier=newCaseDoss();nb.dossier.pat=normPat(nb.dossier.pat);}if(nb.type==="op"){if(!nb.dossier||nb.dossier.kind!=="op")nb.dossier=newOpDoss();nb.dossier.pat=normPat(nb.dossier.pat);}if(nb.type==="train"&&(!nb.dossier||nb.dossier.kind!=="train"))nb.dossier=newTrainDoss();const dur=Math.max(5,(toMin(nb.end)-toMin(nb.start))||90);let sm=toMin(p.dayStart);if(col.blocks.length){const last=col.blocks.reduce((a,x)=>toMin(x.end)>toMin(a.end)?x:a);sm=toMin(last.end);}nb.start=fromMin(sm);nb.end=fromMin(sm+dur);if(!nb.status||nb.status==="planned")nb.status="unplanned";if((nb.type==="case"||nb.type==="train"||nb.type==="op")&&!nb.accent)nb.accent=col.accent;col.blocks.push(nb);state.selColId=null;state.selBlockId=nb.id;if(state.mode!=="edit"){state.mode="edit";document.body.dataset.mode="edit";}save();renderAll();}
+function addImportedCase(block){const p=activePlan();const col=p.columns.find(c=>!c.hidden)||p.columns[0];if(!col){alert("Bitte zuerst einen Saal anlegen.");return;}const nb=JSON.parse(JSON.stringify(block));nb.id=uid();nb.grp="";if(nb.type==="case"){if(!nb.dossier||nb.dossier.kind!=="case")nb.dossier=newCaseDoss();nb.dossier.pat=normPat(nb.dossier.pat);}if(nb.type==="op"){if(!nb.dossier||nb.dossier.kind!=="op")nb.dossier=newOpDoss();nb.dossier.pat=normPat(nb.dossier.pat);}if(nb.type==="train"&&(!nb.dossier||nb.dossier.kind!=="train"))nb.dossier=newTrainDoss();const dur=Math.max(5,(toMin(nb.end)-toMin(nb.start))||90);let sm=toMin(p.dayStart);if(col.blocks.length){const last=col.blocks.reduce((a,x)=>toMin(x.end)>toMin(a.end)?x:a);sm=toMin(last.end);}nb.start=fromMin(sm);nb.end=fromMin(sm+dur);if(!nb.status||nb.status==="planned")nb.status="unplanned";if((nb.type==="case"||nb.type==="train"||nb.type==="op")&&!nb.accent)nb.accent=col.accent;col.blocks.push(nb);state.selColId=null;state.selBlockId=nb.id;state.editing=true;save();renderAll();}
 $("#importCaseFile").addEventListener("change",ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);const block=(d&&d.block)?d.block:((d&&d.type&&d.start&&d.end)?d:null);if(block&&block.start&&block.end){addImportedCase(block);}else alert("Keine gültige Falldatei (erwartet: einzelner Fall-Export).");}catch(e){alert("Konnte JSON nicht lesen: "+e.message);}};r.readAsText(f);ev.target.value="";});
 $("#importFile").addEventListener("change",ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d&&d.plans){state.plans=d.plans;state.activePlanId=d.activePlanId&&d.plans[d.activePlanId]?d.activePlanId:Object.keys(d.plans)[0];state.selBlockId=null;state.selColId=null;save();closeSettings();renderAll();}else alert("Keine gültigen Pläne in der Datei.");}catch(e){alert("Konnte JSON nicht lesen: "+e.message);}};r.readAsText(f);ev.target.value="";});
 
@@ -953,19 +1242,15 @@ $("#importFile").addEventListener("change",ev=>{const f=ev.target.files[0];if(!f
 const setOverlay=$("#setOverlay"),setModal=$("#setModal");
 function openSettings(){
   setModal.innerHTML=`<div class="m-head plain"><button class="close" id="setClose">&times;</button><div class="saal2">Programm</div><div class="m-proc">Einstellungen</div></div>
-   <div class="m-body">
-     <div class="set-sec"><h3>Daten</h3>
+   <div class="m-body" style="padding:0 4px">
+     <div class="set-sec" style="padding:0 20px"><h3ing:0 16px"><h3>Daten</h3>
        <div class="set-actions"><button class="btn" id="s_export">Export JSON</button><button class="btn" id="s_import">Import JSON</button><button class="btn" id="s_importCase">Einzelnen Fall importieren</button></div>
        <div class="help" style="margin-top:8px">Export sichert alle Pläne als Datei (dein Backup); Import lädt sie wieder. „Einzelnen Fall importieren“ fügt einen zuvor exportierten Fall (Lehrfall/OP/Fortbildung) in den aktuellen Plan ein.</div>
      </div>
-     <div class="set-sec"><h3>Oberfläche</h3>
+     <div class="set-sec" style="padding:0 20px"><h3>Oberfläche</h3>
        <div class="set-row"><div><div>Dark Mode</div><div class="d">dunkles Farbschema</div></div><input type="checkbox" id="s_dark" ${(state.ui.theme==="dark")?"checked":""}></div>
        <div class="set-row"><div><div>Zeitskala / Zoom</div><div class="d">Höhe der Stunden im Plan</div></div><input type="range" id="s_zoom" min="1.0" max="2.4" step="0.1" value="${PX}"></div>
        <div class="set-row"><div><div>Hinweiszeile anzeigen</div><div class="d">kurzer Bedienhinweis über dem Plan</div></div><input type="checkbox" id="s_hint" ${state.ui.hint?"checked":""}></div>
-     </div>
-     <div class="set-sec"><h3>Pläne</h3>
-       <div class="set-actions"><button class="btn danger" id="s_reset">Grundgerüst zurücksetzen</button></div>
-       <div class="help" style="margin-top:8px">Setzt das mitgelieferte „Grundgerüst“ auf den Auslieferungszustand zurück. Eigene Pläne bleiben erhalten.</div>
      </div>
      <div class="dev-credit" style="margin-top:18px;padding-top:12px;border-top:1px solid var(--line-soft);font-size:11px;color:var(--ink-faint);text-align:right">Entwickelt von Karl-Magnus Risse</div>
    </div>`;
@@ -977,7 +1262,7 @@ function openSettings(){
   $("#s_dark").onchange=e=>{state.ui.theme=e.target.checked?"dark":"light";applyTheme();save();};
   $("#s_zoom").oninput=e=>{PX=parseFloat(e.target.value);state.ui.px=PX;save();renderBoard();};
   $("#s_hint").onchange=e=>{state.ui.hint=e.target.checked;save();renderHint();};
-  $("#s_reset").onclick=()=>{if(confirm("„Grundgerüst“ auf Auslieferungszustand zurücksetzen?")){state.plans["preset_base"]=makeBase();state.activePlanId="preset_base";state.selBlockId=null;state.selColId=null;save();closeSettings();renderAll();}};
+  
 }
 function closeSettings(){setOverlay.classList.remove("open");document.body.style.overflow="";}
 setOverlay.addEventListener("click",e=>{if(e.target===setOverlay)closeSettings();});
@@ -986,23 +1271,31 @@ setOverlay.addEventListener("click",e=>{if(e.target===setOverlay)closeSettings()
 const helpOverlay=$("#helpOverlay"),helpModal=$("#helpModal");
 function openHelp(){
   helpModal.innerHTML=`<div class="m-head plain"><button class="close" id="helpClose">&times;</button><div class="saal2">Bedienung</div><div class="m-proc">Hilfe & erste Schritte</div></div>
-   <div class="m-body">
-     <div class="set-sec"><h3>Worum geht es?</h3>
-       <p style="font-size:13.4px;line-height:1.6;color:var(--ink-soft)">Der OP-Saal Editor bildet einen OP-Tag als Zeitleiste ab: jede Spalte ist ein Saal, von oben nach unten verläuft die Zeit. Du legst Lehrfälle, OPs, Wechselzeiten und Fortbildungen an und ordnest sie den Sälen zu.</p>
+   <div class="m-body" style="padding:0 4px">
+     <div class="set-sec" style="padding:0 20px"><h3>Data</h3ing:0 20px"><h3>Worum geht es?</h3>
+       <p style="font-size:13.4px;line-height:1.6;color:var(--ink-soft)">Der OP-Saal Editor bildet einen OP-Tag als Zeitleiste ab: jede Spalte ist ein Saal, von oben nach unten verläuft die Zeit. Lehrfälle, OPs, Wechselzeiten und Fortbildungen lassen sich frei planen und Sälen zuordnen.</p>
      </div>
-     <div class="set-sec"><h3>Erste Schritte</h3>
+     <div class="set-sec" style="padding:0 20px"><h3>Erste Schritte</h3>
        <ol class="help-steps">
-         <li><b>Ansicht ↔ Bearbeiten</b>: Oben zwischen den beiden Modi umschalten. In <b>Ansicht</b> öffnet ein Klick auf einen Lehrfall den Fallbericht; in <b>Bearbeiten</b> lässt sich alles ändern.</li>
-         <li><b>Neuen Lehrfall anlegen</b>: Button „+ Neuer Lehrfall“ oben – der Fall öffnet sich direkt im Editor rechts.</li>
-         <li><b>Block bearbeiten</b>: Im Bearbeiten-Modus einen Block anklicken; rechts erscheinen alle Felder (Art, Zeit, Patient & Narkose, Fallbericht …).</li>
-         <li><b>Verschieben</b>: Block mit der Maus ziehen – auch in einen anderen Saal. Darunterliegende Blöcke weichen automatisch nach unten aus.</li>
-         <li><b>Verknüpfen</b>: Einen Fall auswählen; an direkt angrenzenden Blöcken (z. B. Einleitung / Wechselzeit) erscheint ein 🔗-Symbol. Aktivieren, damit sie beim Verschieben mitwandern.</li>
-         <li><b>Säle</b>: „+ Saal“ legt eine neue Spalte an; Kürzel, Fach und Farbe änderst du per Klick auf den Saalkopf.</li>
-         <li><b>Speichern & Teilen</b>: Über „⎙ PDF / Drucken“ den Plan als PDF sichern. In den Einstellungen lassen sich alle Pläne als Datei exportieren bzw. importieren.</li>
+         <li><b>Fall öffnen</b>: Klick auf einen Lehrfall, eine OP oder eine Fortbildung öffnet die Detailansicht rechts – zunächst schreibgeschützt, mit OP-Verfahren, Patientendaten, Narkose, Vitalzeichen, Labor und Fallbericht.</li>
+         <li><b>Bearbeiten & Schließen</b>: Der Stift-Button <b>„✎ Bearbeiten"</b> oben rechts in der Detailansicht schaltet alle Felder frei („✓ Fertig" beendet das Bearbeiten wieder), das <b>„✕"</b> schließt den Fall.</li>
+         <li><b>Neuen Fall anlegen</b>: „+ Neue OP" oben links oder das „+" im Saalkopf – der Fall öffnet sich sofort im Editor rechts, direkt bearbeitbar.</li>
+         <li><b>Aufbau des Editors</b>: <b>OP-Verfahren</b> (Titel, Bemerkungen, Histologien) · <b>Patientendaten / Narkose / Vitalzeichen / Labor</b> (Tabs) · Fallbericht · Lehrbezug.</li>
+         <li><b>Labor</b>: Strukturiert in Blutbild, Gerinnung, Klinische Chemie, BGA und Spezialwerte. In der Detailansicht werden ausgefüllte Kategorien übersichtlich angezeigt.</li>
+         <li><b>Uhrzeiten einstellen</b>: Klick auf eine Uhrzeit öffnet eine analoge Uhr – zuerst Stunde (äußerer Ring 0–11, innerer Ring 12–23), dann Minute wählen.</li>
+         <li><b>Verschieben</b>: Block ziehen – auch in einen anderen Saal. Verknüpfte Blöcke (🔗) wandern mit.</li>
+         <li><b>Editorbreite</b>: Den grauen Strich zwischen Plan und Editor ziehen, um das Panel zu verbreitern oder zu verkleinern.</li>
+         <li><b>Säle</b>: „+ Saal" legt eine Spalte an; Kürzel, Fach und Farbe per Klick auf den Saalkopf ändern. Die Spaltenköpfe bleiben beim Scrollen immer sichtbar.</li>
+         <li><b>Drucken</b>: „⎙ PDF / Drucken" skaliert den Plan auf A4 quer – bis 10 Stunden eine Seite, darüber zwei.</li>
+         <li><b>Echtzeit-Sync</b>: Alle Geräte mit derselben URL sehen Änderungen sofort. Neue Pläne erscheinen im Dropdown aller Geräte, ohne dass der aktive Plan wechselt.</li>
        </ol>
      </div>
-     <div class="set-sec"><h3>Gut zu wissen</h3>
-       <ul class="help-steps"><li>Das Kurzprofil eines Falls entsteht automatisch aus den Feldern unter „Patient & Narkose“.</li><li>Eine eingetragene Allergie erzeugt eine rote Warnung auf der Karte und im Fallbericht.</li></ul>
+     <div class="set-sec" style="padding:0 20px"><h3>Gut zu wissen</h3>
+       <ul class="help-steps">
+         <li>Das Kurzprofil auf der Plankarte entsteht automatisch aus den Patientendaten.</li>
+         <li>Allergie → roter Hinweis auf Karte und im Detailfenster. Versorgungskontext → blauer Hinweis.</li>
+         <li>Fälle über Einstellungen → „Einzelnen Fall importieren / exportieren" zwischen Plänen teilen.</li>
+       </ul>
      </div>
    </div>`;
   helpOverlay.classList.add("open");document.body.style.overflow="hidden";
@@ -1011,109 +1304,76 @@ function openHelp(){
 function closeHelp(){helpOverlay.classList.remove("open");document.body.style.overflow="";}
 helpOverlay.addEventListener("click",e=>{if(e.target===helpOverlay)closeHelp();});
 
-/* ===== Fallbericht-Modal ===== */
-const overlay=$("#overlay"),modal=$("#modal");
-function listHtml(txtVal,col){const it=linesArr(txtVal);if(!it.length)return `<ul style="--pc:${col}"><li style="color:var(--ink-faint)">— noch keine Einträge —</li></ul>`;return `<ul style="--pc:${col}">${it.map(x=>`<li>${x}</li>`).join("")}</ul>`;}
-
-function buildPatCard(pat,acc){
-  const rows=[];
-  if(pat.fach)rows.push({k:"Fachabteilung",v:pat.fach});
-  const name=[pat.vorname,pat.nachname].filter(Boolean).join(" ");
-  if(name)rows.push({k:"Patient",v:name,span2:true});
-  const sexLabel={m:"männlich ♂",w:"weiblich ♀",d:"divers ⚧"};
-  if(pat.geschlecht&&sexLabel[pat.geschlecht])rows.push({k:"Geschlecht",v:sexLabel[pat.geschlecht]});
-  if(pat.geburtsjahr){const a=patAge(pat.geburtsjahr);rows.push({k:"Geb.-Jahr",v:pat.geburtsjahr+(a!=null?" ("+a+" J.)":"")});}
-  if(pat.asa)rows.push({k:"ASA-Klasse",v:"ASA "+pat.asa});
-  const narkLbl=pat.narkose==="sonstige"?(pat.narkoseSonstige||"Sonstige"):NARK_LBL[pat.narkose]||"";
-  if(narkLbl)rows.push({k:"Anästhesieverfahren",v:narkLbl,span2:true});
-  const airLbl=airLabel(pat);
-  if(airLbl)rows.push({k:"Atemwegssicherung",v:airLbl});
-  if(pat.zuggang)rows.push({k:"Zugangsmanagement",v:pat.zuggang,span3:true});
-  if(patHasAllergy(pat))rows.push({k:"Allergien ❗",v:pat.allergien,span3:true,allergy:true});
-  if(pat.kontext)rows.push({k:"Versorgungskontext",v:pat.kontext,span3:true});
-  if(!rows.length)return "";
-  return `<div class="dossier-pat-card" style="--accent:${esc(acc)}">
-    <div class="dpcard-hd">Patient &amp; Narkose</div>
-    <div class="dpcard-grid">
-      ${rows.map(r=>`<div class="dpcard-row${r.span3?" span3":(r.span2?" span2":"")}${r.allergy?" allergy":""}"><span class="dpcard-key">${esc(r.k)}</span><span class="dpcard-val">${esc(r.v)}</span></div>`).join("")}
-    </div>
-  </div>`;
-}
-
-function buildVitalCard(pat){
-  const isSysWarn=v=>{const s=parseInt(v||"0");return s>0&&(s>160||s<90);};
-  const isDiaWarn=v=>{const d=parseInt(v||"0");return d>0&&(d>100||d<50);};
-  const isHfWarn=v=>{const h=parseInt(v||"0");return h>0&&(h>100||h<50);};
-  const isSpo2Warn=v=>{const s=parseInt(v||"0");return s>0&&s<95;};
-  const isTempWarn=v=>{const t=parseFloat((v||"0").replace(",","."));return t>0&&(t>37.9||t<36.0);};
-  const vitals=[
-    {lbl:"RR sys",val:pat.sys,unit:"mmHg",warn:isSysWarn(pat.sys)},
-    {lbl:"RR dia",val:pat.dia,unit:"mmHg",warn:isDiaWarn(pat.dia)},
-    {lbl:"HF",val:pat.hf,unit:"/min",warn:isHfWarn(pat.hf)},
-    {lbl:"SpO₂",val:pat.spo2,unit:"%",warn:isSpo2Warn(pat.spo2)},
-    {lbl:"Temp",val:pat.temp,unit:"°C",warn:isTempWarn(pat.temp)},
-  ].filter(v=>v.val);
-  if(!vitals.length&&!pat.vitalHinweis)return "";
-  return `<div class="dossier-vital-card">
-    <div class="dvcard-hd">Vitalzeichen vor Einschleusung</div>
-    ${vitals.length?`<div class="dvcard-metrics">${vitals.map(v=>`<div class="dvm${v.warn?" warn":""}"><div class="dvm-lbl">${v.lbl}</div><div class="dvm-val">${esc(v.val)}<span class="dvm-unit">${v.unit}</span></div></div>`).join("")}</div>`:""}
-    ${pat.vitalHinweis?`<div class="dvcard-hint">⚠️ ${esc(pat.vitalHinweis)}</div>`:""}
-  </div>`;
-}
-
-function openDossier(b,c){
-  const d=b.dossier||{};const acc=accentOf(b,c);modal.style.setProperty("--accent",acc);
-  const metaLines=linesArr(d.metaText);let inner="";
-  const isCase=(d.kind||"case")==="case"&&b.type==="case";
-  const isOp=b.type==="op";
-  const pat=normPat(d.pat);
-  const allergyWarn=patHasAllergy(pat)?`<div class="allergy-warn"><span class="ico">❗</span><span><b>Allergien:</b> ${esc(pat.allergien)}</span></div>`:"";
-  const kontextWarn=(pat&&(pat.kontext||"").trim())?`<div class="info-warn"><span class="ico">ℹ️</span><span><b>Hinweise zum Versorgungskontext:</b> ${esc(pat.kontext)}</span></div>`:"";
-  if(isCase){
-    const briefText=d.arztbriefText||(((d.premedText||"")+(d.fallText?("\n"+d.fallText):"")).trim());
-    const brief=parseSecs(briefText).map(s=>`${s.h?`<h4>${esc(s.h)}</h4>`:""}${s.p.map(p=>`<p>${p}</p>`).join("")}`).join("");
-    inner=`${allergyWarn}${kontextWarn}${buildPatCard(pat,acc)}${buildVitalCard(pat)}${brief?`<div class="brief"><div class="lbl">▸ Fallbericht</div>${brief}</div>`:""}
-      <div class="sect-lbl">Anknüpfungspunkte</div>
-      <div class="apt">
-        <div class="tab-btns" id="aptBtns"><button data-t="basis" class="on">Basis</button><button data-t="ata">ATA</button><button data-t="ota">OTA</button></div>
-        <div class="tab-pan" data-p="basis" style="--pc:#15524F"><div class="ph">Basis</div>${listHtml(d.gBasis,'#15524F')}</div>
-        <div class="tab-pan" data-p="ata" hidden style="--pc:#2E6FA6"><div class="ph">ATA</div>${listHtml(d.gAta,'#2E6FA6')}</div>
-        <div class="tab-pan" data-p="ota" hidden style="--pc:#5E8C5A"><div class="ph">OTA</div>${listHtml(d.gOta,'#5E8C5A')}</div>
-      </div>`;
-  }else if(isOp){
-    inner=`${allergyWarn}${kontextWarn}${buildPatCard(pat,acc)}${buildVitalCard(pat)}`;
-    if(!inner.replace(/<[^>]+>/g,"").trim())inner=`<p style="color:var(--ink-faint)">Noch keine Informationen hinterlegt – im Bearbeitungsmodus ausfüllen.</p>`;
-  }else{
-    const desc=parseSecs(d.descText);const descHtml=desc.length?desc.map(s=>(s.h?`<div class="premed-sub">${esc(s.h)}</div>`:"")+s.p.map(p=>`<p>${p}</p>`).join("")).join(""):linesArr(d.descText).map(p=>`<p>${p}</p>`).join("");
-    const grp=(name,t,col)=>{const it=linesArr(t);if(!it.length)return"";return `<div class="tab-pan" style="--pc:${col};margin-bottom:10px"><div class="ph" style="color:${col}">${name}</div><ul style="--pc:${col}">${it.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;};
-    inner=`${descHtml?`<div class="story"><div class="lbl">▸ Inhalt der Einheit</div>${descHtml}</div>`:""}
-      <div class="sect-lbl">Aufbau der Einheit</div>
-      ${grp("Lernziele",d.lernzieleText,"#15524F")}${grp("Inhalte (Curriculum)",d.inhalteText,"#2E6FA6")}`;
-  }
-  modal.innerHTML=`<div class="m-head"><button class="close" id="closeBtn">&times;</button>
-    <div class="saal2">${esc(c.saal)} · ${esc(c.fach)}</div><div class="m-proc">${esc(b.title)}</div>
-    <div class="m-meta">${metaLines.map(m=>`<span>${esc(m)}</span>`).join("")}<span>${b.start} bis ${b.end}</span></div></div>
-    <div class="m-body">${inner||'<p style="color:var(--ink-faint)">Noch kein Inhalt – im Bearbeiten-Modus ausfüllen.</p>'}</div>
-    <div class="m-foot"><button class="btn" id="closeBtn2">Schließen</button></div>`;
-  $("#closeBtn").onclick=closeDossier;
-  const cb2=$("#closeBtn2");if(cb2)cb2.onclick=closeDossier;
-  const btns=modal.querySelector("#aptBtns");
-  if(btns)btns.querySelectorAll("button").forEach(btn=>btn.onclick=()=>{btns.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===btn));modal.querySelectorAll(".apt .tab-pan").forEach(pp=>{pp.hidden=pp.dataset.p!==btn.dataset.t;});});
-  overlay.classList.add("open");document.body.style.overflow="hidden";
-}
-function closeDossier(){overlay.classList.remove("open");document.body.style.overflow="";}
-overlay.addEventListener("click",e=>{if(e.target===overlay)closeDossier();});
 window.addEventListener("beforeunload",e=>{if(DIRTY){e.preventDefault();e.returnValue="";}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(DRAG){onDragCancel();return;}if(overlay.classList.contains("open"))closeDossier();if(setOverlay.classList.contains("open"))closeSettings();if(helpOverlay.classList.contains("open"))closeHelp();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(DRAG){onDragCancel();return;}if(setOverlay.classList.contains("open")){closeSettings();return;}if(helpOverlay.classList.contains("open")){closeHelp();return;}if(state.selBlockId||state.selColId)closeInspector();}});
+
+/* ===== Analoguhr-Zeitpicker ===== */
+(function(){
+  const popup=document.createElement('div');popup.className='clock-popup';document.body.appendChild(popup);
+  let _h=7,_m=0,_mode='h',_cb=null;
+  const CX=120,CY=120,RO=78,RI=50;
+  function ang(v,max){return(v/max)*2*Math.PI-Math.PI/2;}
+  function render(){
+    let nums='';
+    if(_mode==='h'){
+      for(let i=0;i<12;i++){const a=ang(i,12),x=(CX+RO*Math.cos(a)).toFixed(1),y=(CY+RO*Math.sin(a)).toFixed(1),sel=_h===i;nums+=`<g data-v="${i}" data-r="o" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="14" fill="${sel?'var(--accent)':'transparent'}"/><text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="13" fill="${sel?'#fff':'var(--ink)'}">${i}</text></g>`;}
+      for(let i=12;i<24;i++){const a=ang(i-12,12),x=(CX+RI*Math.cos(a)).toFixed(1),y=(CY+RI*Math.sin(a)).toFixed(1),sel=_h===i;nums+=`<g data-v="${i}" data-r="i" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="11" fill="${sel?'var(--accent)':'transparent'}"/><text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="10" fill="${sel?'#fff':'var(--ink-soft)'}">${i}</text></g>`;}
+    }else{
+      [0,5,10,15,20,25,30,35,40,45,50,55].forEach((m,i)=>{const a=ang(i,12),x=(CX+RO*Math.cos(a)).toFixed(1),y=(CY+RO*Math.sin(a)).toFixed(1),sel=_m===m;nums+=`<g data-v="${m}" data-r="m" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="14" fill="${sel?'var(--accent)':'transparent'}"/><text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="13" fill="${sel?'#fff':'var(--ink)'}">${String(m).padStart(2,'0')}</text></g>`;});
+    }
+    const h12=_h%12,ha=ang(h12,12),hR=_h<12?RO:RI,hx=(CX+hR*Math.cos(ha)).toFixed(1),hy=(CY+hR*Math.sin(ha)).toFixed(1);
+    const ma=ang(_m/5,12),mx=(CX+RO*Math.cos(ma)).toFixed(1),my=(CY+RO*Math.sin(ma)).toFixed(1);
+    const[hx2,hy2]=_mode==='h'?[hx,hy]:[mx,my];
+    const ts=`${String(_h).padStart(2,'0')}:${String(_m).padStart(2,'0')}`;
+    popup.innerHTML=`<div class="clk-hd"><span class="clk-t">${ts}</span><div class="clk-mode-btns"><button class="clk-mb${_mode==='h'?' act':''}" data-m="h">Std</button><button class="clk-mb${_mode==='m'?' act':''}" data-m="m">Min</button></div></div>
+      <svg class="clk-svg" viewBox="0 0 240 240" width="220" height="220"><circle cx="${CX}" cy="${CY}" r="112" class="clk-bg"/><line x1="${CX}" y1="${CY}" x2="${hx2}" y2="${hy2}" class="clk-hand"/><circle cx="${CX}" cy="${CY}" r="4" class="clk-center"/><circle cx="${hx2}" cy="${hy2}" r="14" class="clk-sel-bg"/>${nums}</svg>
+      <div class="clk-ft"><button class="btn sm" id="clkCan">Abbrechen</button><button class="btn sm" id="clkOk" style="background:var(--teal-900);color:#fff;border-color:var(--teal-900)">OK</button></div>`;
+    popup.querySelector('#clkCan').onclick=clkClose;
+    popup.querySelector('#clkOk').onclick=clkDone;
+    popup.querySelectorAll('.clk-mb').forEach(b=>b.onclick=()=>{_mode=b.dataset.m;render();});
+    popup.querySelectorAll('[data-v]').forEach(g=>g.onclick=()=>{const v=parseInt(g.dataset.v);if(_mode==='h'){_h=v;_mode='m';render();}else{_m=v;clkDone();}});
+  }
+  function clkDone(){if(_cb)_cb(fromMin(_h*60+_m));clkClose();}
+  function clkClose(){popup.style.display='none';document.removeEventListener('mousedown',clkOut);}
+  function clkOut(e){if(!popup.contains(e.target))clkClose();}
+  window.openClockPicker=(anchor,val,cb)=>{
+    const pts=(val||'07:00').split(':').map(Number);_h=pts[0]||7;_m=pts[1]||0;_mode='h';_cb=cb;
+    render();popup.style.display='block';
+    const r=anchor.getBoundingClientRect(),pw=252,ph=320;
+    let l=r.left,t=r.bottom+6;
+    if(l+pw>window.innerWidth)l=window.innerWidth-pw-8;
+    if(t+ph>window.innerHeight)t=r.top-ph-6;
+    popup.style.left=Math.max(8,l)+'px';popup.style.top=Math.max(8,t)+'px';
+    setTimeout(()=>document.addEventListener('mousedown',clkOut),0);
+  };
+})();
+
+/* ===== Inspector Resize ===== */
+(function(){
+  const handle=document.getElementById('inspResizeHandle');
+  const inspector=document.getElementById('inspector');
+  if(!handle||!inspector)return;
+  let sx=0,sw=0;
+  handle.addEventListener('pointerdown',e=>{
+    sx=e.clientX;sw=inspector.offsetWidth;
+    handle.classList.add('dragging');
+    handle.setPointerCapture(e.pointerId);
+    document.addEventListener('pointermove',onMv);
+    document.addEventListener('pointerup',onUp);
+    e.preventDefault();
+  });
+  function onMv(e){inspector.style.width=Math.max(320,Math.min(960,sw-(e.clientX-sx)))+'px';}
+  function onUp(){handle.classList.remove('dragging');document.removeEventListener('pointermove',onMv);document.removeEventListener('pointerup',onUp);}
+})();
 
 /* ===== init ===== */
 function renderAll(){document.body.dataset.mode=state.mode;applyTheme();renderToolbar();renderPlanMeta();renderSaalbar();renderHint();renderBoard();renderInspector();}
 (async function init(){
   const stored=await loadStored();
   if(stored){state.plans=stored.plans;state.activePlanId=stored.activePlanId&&stored.plans[stored.activePlanId]?stored.activePlanId:Object.keys(stored.plans)[0];state.flags=stored.flags||{};state.ui=Object.assign({px:1.4,hint:true},stored.ui||{});}
-  else{state.plans={};installPresets(true);state.activePlanId="preset_base";state.flags={presetsV12:true};state.ui={px:1.4,hint:true};}
+  else{state.plans={};installPresets(true);state.activePlanId=DEMO_ID;state.flags={presetsV14:true};state.ui={px:1.4,hint:true};}
   if(!state.flags)state.flags={};
-  if(!state.flags.presetsV12){installPresets(true);state.flags.presetsV12=true;if(!state.plans[state.activePlanId])state.activePlanId="preset_base";save();}
+  if(!state.flags.presetsV14){installPresets(true);state.flags.presetsV14=true;state.activePlanId=DEMO_ID;save();}
   // Migration: Wartung-Blöcke aus gespeicherten Plänen entfernen
   Object.values(state.plans).forEach(plan=>{if(plan&&plan.columns)plan.columns.forEach(col=>{if(col.blocks)col.blocks=col.blocks.filter(bl=>!(bl.type==="change"&&(bl.kind==="wartung"||bl.kind==="pause"||bl.kind==="reinigung"||bl.kind==="einleitung")));});});
   PX=state.ui.px||1.4;

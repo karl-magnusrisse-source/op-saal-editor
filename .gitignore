@@ -1,0 +1,17 @@
+# Lokale Tool-/Editor-Konfiguration (Claude Code)
+.claude/
+
+# Windows / OneDrive Systemdateien
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# macOS
+.DS_Store
+
+# Temporäre Dateien
+*.tmp
+*.bak
+*~

@@ -1,0 +1,873 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OP-Plan Studio · ATA/OTA Living Case Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#16201E;--ink-soft:#4D5C58;--ink-faint:#7B8884;
+    --paper:#E6EBE9;--surface:#FBFCFB;--surface-2:#F1F4F2;
+    --teal-900:#0C3B3A;--teal-700:#15524F;--teal-500:#2E8B84;
+    --amber:#C8641E;--red:#B23A48;
+    --line:#CBD6D2;--line-soft:#DDE5E2;
+    --shadow:0 1px 2px rgba(12,59,58,.06),0 8px 24px rgba(12,59,58,.08);
+    --shadow-lg:0 12px 40px rgba(12,59,58,.22);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Inter",system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font-family:inherit}
+
+  header{background:var(--teal-900);color:#E9F2F0;padding:18px 22px 16px;border-bottom:3px solid var(--teal-500)}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--teal-500)}
+  h1{font-family:"Archivo",sans-serif;font-weight:800;font-size:clamp(20px,3.4vw,30px);letter-spacing:-.015em;margin:6px 0 3px;color:#F4F9F8}
+  header p{font-size:13px;color:#BFD4D0;max-width:780px}
+
+  .toolbar{background:var(--surface);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+  .toolbar .grp{display:flex;align-items:center;gap:6px}
+  .toolbar .sep{width:1px;height:24px;background:var(--line);margin:0 2px}
+  .lbl-mono{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)}
+  select,input[type=text],input[type=time],input[type=date]{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 9px;font-size:13px;color:var(--ink)}
+  input[type=color]{width:34px;height:32px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer}
+  .btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;transition:.14s;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{background:var(--surface-2)}
+  .btn.primary{background:var(--teal-900);color:#fff;border-color:var(--teal-900)}
+  .btn.danger{color:var(--red);border-color:#E1B9BE}
+  .btn.danger:hover{background:#FBEFF1}
+  .btn.sm{padding:5px 9px;font-size:12px}
+  .seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:3px}
+  .seg button{border:none;background:transparent;color:var(--ink-soft);padding:6px 13px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600}
+  .seg button[aria-pressed="true"]{background:var(--teal-900);color:#fff}
+  .save-ind{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-faint);margin-left:auto}
+
+  .stage{display:flex;align-items:flex-start;gap:0}
+  .board-area{flex:1;min-width:0;padding:16px}
+  .plan-meta{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-bottom:8px}
+  .plan-title{font-family:"Archivo",sans-serif;font-weight:700;font-size:18px;letter-spacing:-.01em;cursor:default}
+  body[data-mode=edit] .plan-title{cursor:pointer;text-decoration:underline dotted var(--line)}
+  .plan-date{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink-faint)}
+  .prof{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+  .pchip{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--teal-700);background:var(--surface-2);border:1px solid var(--line);border-radius:20px;padding:3px 10px;font-weight:500}
+
+  .saalbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:10px}
+  .saalbar .sbttl{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)}
+  .saalbar label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;padding:3px 8px;border-radius:7px;border:1px solid var(--line-soft)}
+  .saalbar label .dotc{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+  .saalbar input{accent-color:var(--teal-700);width:15px;height:15px}
+  .saalbar label.off{opacity:.5;background:var(--surface-2)}
+
+  .hint{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-faint);margin-bottom:8px}
+
+  .board-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:8px}
+  .board{display:grid;min-width:760px}
+  .colhead{padding:9px 11px 10px;border-bottom:2px solid var(--accent);background:var(--surface);border-top-left-radius:10px;border-top-right-radius:10px;position:relative}
+  .colhead.axis-h{background:transparent;border-bottom:2px solid var(--line)}
+  .colhead .saal{font-family:"IBM Plex Mono",monospace;font-size:10.5px;font-weight:600;letter-spacing:.04em;color:#fff;background:var(--accent);padding:2px 7px;border-radius:5px}
+  .colhead .fach{font-family:"Archivo",sans-serif;font-weight:700;font-size:13.5px;margin-top:6px;line-height:1.15;letter-spacing:-.01em}
+  .colhead.editable{cursor:pointer}
+  .colhead.editable:hover{background:var(--surface-2)}
+  .colhead .addblk{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--teal-700);font-size:15px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center}
+  body[data-mode=edit] .colhead .addblk{display:flex}
+  .colhead .addblk:hover{background:var(--teal-900);color:#fff;border-color:var(--teal-900)}
+
+  .track{position:relative;background:var(--surface);background-image:repeating-linear-gradient(to bottom,var(--line-soft) 0,var(--line-soft) 1px,transparent 1px,transparent var(--hour-px));border-left:1px solid var(--line-soft)}
+  .axis{position:sticky;left:0;z-index:4;background:var(--paper)}
+  .axis-track{position:relative;background:var(--paper)}
+  .hour{position:absolute;right:7px;font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--ink-faint);transform:translateY(-7px)}
+
+  .blk{position:absolute;border-radius:8px;overflow:hidden;padding:6px 8px;font-size:12px;touch-action:none}
+  .blk .t{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--ink-faint)}
+  .blk .nm{font-weight:600;line-height:1.16;margin-top:2px}
+  .blk.prep,.blk.turn{background:repeating-linear-gradient(45deg,#E3E9E6 0 5px,#EDF1EF 5px 10px);border:1px dashed var(--line);color:var(--ink-soft)}
+  .blk.prep .nm,.blk.turn .nm{font-weight:500;font-size:11px;font-style:italic}
+  .blk.pause{background:var(--surface-2);border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;text-align:center}
+  .blk.pause .nm{font-weight:500;color:var(--ink-faint);font-style:italic;margin-top:0}
+  .blk.routine{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent)}
+  .blk.routine .sub{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--ink-faint);margin-top:3px;line-height:1.3}
+  .blk.case,.blk.train{background:var(--accent-tint);border:1px solid var(--accent-bd);border-left:5px solid var(--accent);box-shadow:0 1px 2px rgba(12,59,58,.07);display:flex;flex-direction:column}
+  .blk.case .eb,.blk.train .eb{font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-top:3px}
+  .blk.case .nm,.blk.train .nm{font-family:"Archivo",sans-serif;font-weight:700;font-size:12.5px;letter-spacing:-.01em;margin-top:3px}
+  .blk.case .sub,.blk.train .sub{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--ink-soft);margin-top:4px}
+  .blk .hint2{margin-top:auto;font-family:"IBM Plex Mono",monospace;font-size:9.5px;color:var(--ink-faint);padding-top:6px}
+  .blk.clickable{cursor:pointer}
+  body[data-mode=edit] .blk{cursor:grab}
+  body[data-mode=edit] .blk:hover{box-shadow:var(--shadow-lg);z-index:5}
+  .blk.selected{outline:3px solid var(--teal-500);outline-offset:1px;z-index:8}
+  .blk .badge{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.05em;text-transform:uppercase;font-weight:600;padding:1px 6px;border-radius:10px;margin-top:4px}
+  .blk.cancelled{opacity:.5}
+  .blk.cancelled .nm{text-decoration:line-through}
+  .badge.entfaellt{background:#FBEFF1;color:var(--red);border:1px solid #E1B9BE}
+  .badge.unplan{background:#FBF1E8;color:var(--amber);border:1px solid #EAC4A6}
+  .blk.overlap{box-shadow:0 0 0 1px var(--amber) inset, 0 1px 2px rgba(12,59,58,.07)}
+
+  /* INSPECTOR */
+  .inspector{width:360px;flex-shrink:0;border-left:1px solid var(--line);background:var(--surface);min-height:calc(100vh - 160px);display:none}
+  body[data-mode=edit] .inspector{display:block}
+  .insp-head{position:sticky;top:0;background:var(--teal-900);color:#fff;padding:13px 16px;z-index:2}
+  .insp-head .k{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-500)}
+  .insp-head .ti{font-family:"Archivo",sans-serif;font-weight:700;font-size:15px;margin-top:3px}
+  .insp-body{padding:14px 16px 40px}
+  .field{margin-bottom:13px}
+  .field>label{display:block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;margin-bottom:4px}
+  .field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--surface)}
+  .field textarea{min-height:70px;resize:vertical;line-height:1.5;font-size:12.5px}
+  .field .row{display:flex;gap:8px}.field .row>*{flex:1}
+  .help{font-size:11px;color:var(--ink-faint);margin-top:3px;line-height:1.45}
+  .insp-actions{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 16px}
+  .acc{border:1px solid var(--line);border-radius:9px;margin-bottom:9px;overflow:hidden}
+  .acc>summary{cursor:pointer;padding:9px 12px;font-family:"Archivo",sans-serif;font-weight:700;font-size:13px;list-style:none;background:var(--surface-2);display:flex;align-items:center;justify-content:space-between}
+  .acc>summary::-webkit-details-marker{display:none}
+  .acc>summary::after{content:"+";color:var(--ink-faint);font-size:16px}
+  .acc[open]>summary::after{content:"–"}
+  .acc .acc-in{padding:12px}
+  .empty-insp{padding:30px 18px;color:var(--ink-faint);font-size:13px;text-align:center}
+  .swatches{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .sw{width:22px;height:22px;border-radius:6px;border:2px solid transparent;cursor:pointer}
+  .sw[aria-pressed=true]{border-color:var(--ink)}
+
+  /* MODAL */
+  .overlay{position:fixed;inset:0;z-index:100;display:none;background:rgba(12,30,28,.5);backdrop-filter:blur(3px);padding:24px;overflow-y:auto}
+  .overlay.open{display:flex;align-items:flex-start;justify-content:center}
+  .modal{background:var(--paper);width:min(760px,100%);border-radius:18px;box-shadow:var(--shadow-lg);overflow:hidden;margin:auto}
+  .m-head{position:relative;background:var(--accent);color:#fff;padding:22px 24px 20px}
+  .m-head .saal2{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.08em;opacity:.92}
+  .m-head .m-proc{font-family:"Archivo",sans-serif;font-weight:800;font-size:clamp(19px,3.4vw,26px);line-height:1.08;margin:6px 0 8px}
+  .m-meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-family:"IBM Plex Mono",monospace;font-size:12px;opacity:.95}
+  .close{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:9px;border:none;background:rgba(255,255,255,.18);color:#fff;cursor:pointer;font-size:18px;display:grid;place-items:center}
+  .close:hover{background:rgba(255,255,255,.32)}
+  .m-body{padding:22px 24px 26px}
+  .premed,.story{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:18px}
+  .premed .lbl,.story .lbl{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:6px}
+  .premed-sub{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;margin:16px 0 4px;padding-top:11px;border-top:1px solid var(--line-soft)}
+  .kv{display:flex;flex-direction:column}
+  .kv-row{display:grid;grid-template-columns:170px 1fr;gap:6px 14px;padding:6px 0;border-bottom:1px dashed var(--line-soft)}
+  .kv-row:last-child{border-bottom:none}
+  .kv-row dt{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:500;color:var(--ink-soft)}
+  .kv-row dd{font-size:13.4px;color:var(--ink)}
+  .sect-lbl{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;margin:0 0 10px}
+  /* Fallhistorie Menüband */
+  .fall-acc{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px;background:var(--surface)}
+  .fall-acc>summary{cursor:pointer;list-style:none;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(90deg,var(--accent-tint),var(--surface))}
+  .fall-acc>summary::-webkit-details-marker{display:none}
+  .fall-acc .sm-l{display:flex;flex-direction:column;gap:1px}
+  .fall-acc .sm-l b{font-family:"Archivo",sans-serif;font-weight:700;font-size:14px}
+  .fall-acc .sm-l small{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--ink-faint);letter-spacing:.03em}
+  .fall-acc .chev{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--accent);font-weight:600;white-space:nowrap}
+  .fall-acc>summary::after{content:"▸ ausklappen";font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--accent);font-weight:600}
+  .fall-acc[open]>summary::after{content:"▾ einklappen"}
+  .fall{display:flex;flex-direction:column;gap:11px;padding:14px 16px}
+  .fall-sec{background:var(--paper);border:1px solid var(--line-soft);border-left:4px solid var(--accent);border-radius:10px;padding:12px 15px}
+  .fall-sec h4{font-family:"Archivo",sans-serif;font-weight:700;font-size:13px;margin-bottom:5px}
+  .fall-sec p{font-size:13.4px;line-height:1.56;color:var(--ink-soft)}
+  /* Reiter Basis/ATA/OTA */
+  .apt{margin-bottom:18px}
+  .apt .tab-btns{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  .apt .tab-btns button{border:1px solid var(--line);background:var(--surface);padding:8px 18px;border-radius:9px;font-weight:700;font-size:13px;cursor:pointer;color:var(--ink-soft);font-family:"Archivo",sans-serif}
+  .apt .tab-btns button.on{background:var(--teal-900);color:#fff;border-color:var(--teal-900)}
+  .apt .tab-pan{background:var(--surface);border:1px solid var(--line);border-radius:12px;border-left:4px solid var(--pc);padding:6px 8px 12px}
+  .apt .tab-pan .ph{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--pc);font-weight:600;padding:10px 8px 2px}
+  .apt ul{list-style:none;padding:4px 10px 4px 14px;display:flex;flex-direction:column;gap:6px}
+  .apt li{position:relative;font-size:13.4px;color:var(--ink-soft);padding-left:16px;line-height:1.45}
+  .apt li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--pc)}
+  .leit{background:var(--teal-900);color:#E9F2F0;border-radius:12px;padding:18px 20px}
+  .leit .lbl{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-500);font-weight:600;margin-bottom:11px}
+  .leit ol{list-style:none;counter-reset:q;display:flex;flex-direction:column;gap:9px}
+  .leit li{counter-increment:q;position:relative;padding-left:30px;font-size:13.8px;line-height:1.45;color:#D7E6E3}
+  .leit li::before{content:counter(q,decimal-leading-zero);position:absolute;left:0;top:0;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--teal-500);font-weight:600}
+  .transfer{margin-top:16px;font-size:13px;color:var(--ink-soft);background:var(--surface-2);border:1px dashed var(--line);border-radius:10px;padding:11px 14px}
+  .transfer b{color:var(--ink)}
+
+  @media (max-width:900px){
+    .stage{flex-direction:column}
+    .inspector{width:100%;border-left:none;border-top:1px solid var(--line);min-height:0}
+    .kv-row{grid-template-columns:1fr;gap:1px}.kv-row dt{color:var(--accent)}
+    .overlay{padding:0}.modal{border-radius:0;min-height:100%}
+  }
+
+  /* note block */
+  .blk.note{background:var(--surface-2);border:1px dashed var(--teal-700);color:var(--teal-700)}
+  .blk.note .nm{font-weight:600;font-size:11.5px}
+  /* resize handles */
+  .rh{position:absolute;left:50%;transform:translateX(-50%);width:30px;height:6px;background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.18);border-radius:3px;cursor:ns-resize;display:none;z-index:11;pointer-events:all}
+  .rh-top{top:2px}.rh-bot{bottom:2px}
+  body[data-mode=edit] .blk:hover .rh,.blk.selected .rh{display:block}
+  /* vital tiles */
+  .vital-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:10px 0 16px}
+  .vital-tile{border-radius:10px;padding:10px 12px;text-align:center}
+  .vital-tile.ok{background:var(--teal-900);color:#E9F2F0}
+  .vital-tile.warn{background:#7a5a1a;color:#F5DFA0}
+  .vital-tile.crit{background:#7a1a22;color:#F5A0A8}
+  .vital-tile .vt-val{font-family:"IBM Plex Mono",monospace;font-size:19px;font-weight:600;letter-spacing:-.02em}
+  .vital-tile .vt-lbl{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;margin-top:3px;opacity:.8}
+  /* patient summary card */
+  .pt-card{background:linear-gradient(135deg,var(--teal-900) 0%,#1a4a48 100%);border-radius:12px;padding:14px 18px;color:#E9F2F0;margin-bottom:14px}
+  .pt-card .pt-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+  .pt-card .pt-chip{background:rgba(255,255,255,.12);border-radius:20px;padding:3px 10px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:#BFD4D0}
+  .pt-card .pt-asa{background:var(--accent);color:#fff;border-radius:20px;padding:3px 10px;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:700;border:1.5px solid rgba(255,255,255,.3)}
+  .pt-card .pt-op{font-size:13px;color:#9BBFBB;font-style:italic;margin-top:2px}
+  /* zugang */
+  .zugang-box{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:12px 15px;margin-bottom:14px}
+  .zugang-box .lbl{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:7px}
+  .zugang-tag{display:inline-block;background:var(--teal-900);color:#E9F2F0;border-radius:20px;padding:3px 10px;font-family:"IBM Plex Mono",monospace;font-size:11px;margin:3px 3px 0 0}
+  /* time picker widget */
+  .tpick{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:8px;padding:4px 7px;background:var(--surface);vertical-align:middle}
+  .tpick select{border:none;background:transparent;font-size:13px;color:var(--ink);padding:2px 0;cursor:pointer;font-family:inherit}
+  .tpick .tsep{color:var(--ink-faint);font-weight:700;padding:0 1px;user-select:none}
+  /* print */
+  @media print{
+    @page{size:A4 portrait;margin:8mm 6mm}
+    header,.toolbar,.saalbar,.hint,.inspector{display:none!important}
+    .stage{display:block!important}
+    .board-area{padding:2px!important;zoom:.72}
+    .board-scroll{overflow:visible!important}
+    body{background:#fff!important}
+    .plan-meta{margin-bottom:4px!important}
+  }
+</style>
+</head>
+<body data-mode="view">
+
+<header>
+  <div class="eyebrow">ATA / OTA · OP-Tagesplanung</div>
+  <h1>OP-Plan Studio</h1>
+</header>
+
+<div class="toolbar" id="toolbar"></div>
+
+<div class="stage">
+  <div class="board-area">
+    <div class="plan-meta" id="planMeta"></div>
+    <div class="saalbar" id="saalbar"></div>
+    <div class="hint" id="modeHint"></div>
+    <div class="board-scroll"><div class="board" id="board"></div></div>
+  </div>
+  <aside class="inspector" id="inspector"></aside>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true"><div class="modal" id="modal"></div></div>
+<input type="file" id="importFile" accept="application/json" style="display:none">
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const toMin=t=>{const[h,m]=t.split(":").map(Number);return h*60+m;};
+const fromMin=m=>{m=Math.max(0,Math.min(24*60-1,Math.round(m)));const h=Math.floor(m/60),mm=m%60;return (h<10?"0":"")+h+":"+(mm<10?"0":"")+mm;};
+const esc=s=>(s==null?"":String(s));
+function hexToRgb(hex){hex=(hex||"#888").replace('#','');if(hex.length===3)hex=hex.split('').map(c=>c+c).join('');const n=parseInt(hex,16);return [(n>>16)&255,(n>>8)&255,n&255];}
+function tint(hex){const[r,g,b]=hexToRgb(hex);return `rgba(${r},${g},${b},0.10)`;}
+function tintBd(hex){const[r,g,b]=hexToRgb(hex);return `rgba(${r},${g},${b},0.32)`;}
+const linesArr=t=>esc(t).split("\n").map(x=>x.trim()).filter(Boolean);
+function parseKV(t){const out=[];let cur=null;esc(t).split("\n").forEach(raw=>{const line=raw.trim();if(!line)return;if(line[0]==="#"){cur={t:line.slice(1).trim(),r:[]};out.push(cur);}else{if(!cur){cur={t:"Übersicht",r:[]};out.push(cur);}const i=line.indexOf(":");if(i>0)cur.r.push([line.slice(0,i).trim(),line.slice(i+1).trim()]);else cur.r.push(["",line]);}});return out;}
+function parseSecs(t){const out=[];let cur=null;esc(t).split("\n").forEach(raw=>{const line=raw.trim();if(!line)return;if(line[0]==="#"){cur={h:line.slice(1).trim(),p:[]};out.push(cur);}else{if(!cur){cur={h:"",p:[]};out.push(cur);}cur.p.push(line);}});return out;}
+
+const PALETTE=["#B23A48","#5E8C5A","#B9892A","#2E6FA6","#C2608C","#2E7D9A","#6E5AA6","#15524F"];
+const TYPES=[["case","Lehrfall (OP)"],["routine","Routine-OP"],["prep","Rüstzeit"],["turn","Wechsel"],["note","Freier Eintrag"],["train","Fortbildung / Schulung"]];
+const STATUS=[["planned","geplant"],["cancelled","Entfällt (abgesagt)"],["unplanned","Außerplanmäßig"]];
+const PX=1.4, HOURPX=60*PX;
+
+const STORE_KEY="opplanstudio_v2";
+let state={plans:{},activePlanId:null,mode:"view",selColId:null,selBlockId:null};
+function activePlan(){return state.plans[state.activePlanId];}
+function findBlock(id){const p=activePlan();for(const c of p.columns){const b=c.blocks.find(x=>x.id===id);if(b)return {col:c,blk:b};}return null;}
+
+let saveT=null;
+function save(){setSaveInd("Speichern…");clearTimeout(saveT);saveT=setTimeout(async()=>{try{if(window.storage){await window.storage.set(STORE_KEY,JSON.stringify({plans:state.plans,activePlanId:state.activePlanId,flags:state.flags||{}}));}}catch(e){}setSaveInd("Gespeichert");},350);}
+function setSaveInd(t){const e=$("#saveInd");if(e)e.textContent="● "+t;}
+async function loadStored(){try{if(window.storage){const r=await window.storage.get(STORE_KEY);if(r&&r.value){const d=JSON.parse(r.value);if(d&&d.plans&&Object.keys(d.plans).length)return d;}}}catch(e){}return null;}
+
+/* ===== Dossier builders ===== */
+function caseDoss(d){return {kind:"case",metaText:d.meta||"",premedText:d.premed||"",zugangText:d.zugang||"",fallText:d.fall||"",gBasis:d.basis||"",gAta:d.ata||"",gOta:d.ota||"",leitText:d.leit||"",transfer:d.transfer||""};}
+function trainDoss(d){return {kind:"train",metaText:d.meta||"",descText:d.desc||"",lernzieleText:d.lz||"",bezugText:d.bz||"",methodikText:d.md||"",digiText:d.di||""};}
+function emptyCaseDoss(){return caseDoss({});}
+function emptyTrainDoss(){return trainDoss({});}
+
+/* ===== Time picker helper ===== */
+function timePicker(id,val){
+  const parts=(val||"07:00").split(":");const h=parseInt(parts[0])||0,m=parseInt(parts[1])||0;
+  let hO="",mO="";
+  for(let i=0;i<=23;i++){const v=(i<10?"0":"")+i;hO+=`<option value="${v}"${i===h?" selected":""}>${v}</option>`;}
+  for(let i=0;i<60;i+=5){const v=(i<10?"0":"")+i;mO+=`<option value="${v}"${i===m?" selected":""}>${v}</option>`;}
+  return `<span class="tpick" data-tpick="${id}"><select class="tp-h">${hO}</select><span class="tsep">:</span><select class="tp-m">${mO}</select></span>`;
+}
+function bindTimePicker(id,cb){
+  const el=document.querySelector(`[data-tpick="${id}"]`);if(!el)return;
+  const upd=()=>cb(el.querySelector(".tp-h").value+":"+el.querySelector(".tp-m").value);
+  el.querySelector(".tp-h").onchange=upd;el.querySelector(".tp-m").onchange=upd;
+}
+
+/* ===== Visual vitals / patient card ===== */
+function renderPatientCard(metaText,title){
+  if(!metaText)return"";
+  const chips=linesArr(metaText).join(" · ").split("·").map(s=>s.trim()).filter(Boolean);
+  const asaChip=chips.find(c=>/ASA/i.test(c));
+  const rest=chips.filter(c=>c!==asaChip);
+  return `<div class="pt-card"><div class="pt-chips">${rest.map(c=>`<span class="pt-chip">${esc(c)}</span>`).join("")}${asaChip?`<span class="pt-asa">${esc(asaChip)}</span>`:""}</div><div class="pt-op">${esc(title)}</div></div>`;
+}
+function parseVitals(premedText){
+  const vitals=[];
+  const line=(premedText||"").split("\n").find(l=>/Vitalparameter/i.test(l)||(/RR\s+\d/.test(l)&&/HF\s+\d/.test(l)))||"";
+  if(!line)return vitals;
+  const rr=line.match(/RR[\s:]+(\d+\/\d+)/);
+  const hf=line.match(/HF[\s:]+(\d+)/);
+  const spo=line.match(/SpO[₂2][\s:]+(\d+)/);
+  const gcs=line.match(/GCS[\s:]+(\d+)/);
+  const temp=line.match(/Temp\.?[\s:]+(\d+[,.]?\d*)/);
+  if(rr){const[s,d]=rr[1].split("/").map(Number);vitals.push({lbl:"RR mmHg",val:rr[1],cls:s>160||s<90?"warn":"ok"});}
+  if(hf){const v=parseInt(hf[1]);vitals.push({lbl:"HF /min",val:hf[1],cls:v>100||v<50?"warn":"ok"});}
+  if(spo){const v=parseInt(spo[1]);vitals.push({lbl:"SpO₂ %",val:spo[1]+"%",cls:v<90?"crit":v<95?"warn":"ok"});}
+  if(gcs){const v=parseInt(gcs[1]);vitals.push({lbl:"GCS",val:gcs[1],cls:v<=8?"crit":v<=13?"warn":"ok"});}
+  if(temp){vitals.push({lbl:"Temp °C",val:temp[1].replace(",","."),cls:"ok"});}
+  return vitals;
+}
+function vitalGrid(vitals){
+  if(!vitals.length)return"";
+  return`<div class="vital-grid">${vitals.map(v=>`<div class="vital-tile ${v.cls}"><div class="vt-val">${esc(v.val)}</div><div class="vt-lbl">${esc(v.lbl)}</div></div>`).join("")}</div>`;
+}
+function renderZugang(txt){
+  if(!txt||!txt.trim())return"";
+  const tags=txt.split(/[\n,·]/).map(s=>s.trim()).filter(Boolean);
+  return`<div class="zugang-box"><div class="lbl">Zugangsmanagement</div>${tags.map(t=>`<span class="zugang-tag">${esc(t)}</span>`).join("")}</div>`;
+}
+
+function DOSS_HERZ(){return caseDoss({
+ meta:`H. M. · ♂ · 64 J. · ASA III`,
+ premed:`# Stammdaten & Eingriff\nGröße / Gewicht: 178 cm / 94 kg · BMI 29,7\nEingriff: Elektive aortokoronare 3-fach-Bypass-OP (CABG) mit HLM\nVerfahren: Allgemeinanästhesie · invasives Monitoring · TEE\nASA: III\n# Diagnosen & Medikation\nHauptdiagnose: Koronare 3-Gefäß-Erkrankung mit Hauptstammbeteiligung; Z. n. NSTEMI vor 3 Wochen\nNebendiagnosen: Art. Hypertonie · Diabetes Typ 2 (HbA1c 7,8 %) · Hyperlipidämie · Niereninsuffizienz (eGFR 58)\nDauermedikation: ASS 100 · Metoprolol · Ramipril · Atorvastatin · Metformin (pausiert) · Clopidogrel (5 d pausiert)\nAllergien: keine bekannt\nNoxen: Nikotin ~40 py · Alkohol gelegentlich\n# Befunde & Status\nAtemweg: Mallampati II · Mundöffnung frei · Zahnstatus saniert\nVitalparameter: RR 148/86 · HF 72 (β-blockiert) · SpO₂ 96 %\nEKG / Echo: SR, alte Vorderwand-Q · EF 45 %, Hypokinesie Vorderwand\nLabor: Hb 13,2 · Krea 1,3 · K⁺ 4,1 · Troponin rückläufig\nNüchtern: ja\n# Anästhesieplan & Risiko\nZugänge / Monitoring: Arterie · mehrlumiger ZVK · TEE · ACT-Steuerung\nBesonderheiten: Heparin/Kardioplegie · EK & Gerinnung bereit · postop Intensiv\nRisiko: hohes kardiales Risiko · Blutung (Plättchenhemmer) · Nieren-/Diabetesmanagement`,
+ fall:`# Aufnahmegrund & aktuelle Situation\nHerr H. M. wurde vor drei Wochen notfallmäßig mit instabiler Angina pectoris aufgenommen; es wurde ein <b>NSTEMI</b> diagnostiziert. Die Koronarangiografie zeigte eine 3-Gefäß-Erkrankung mit Hauptstammbeteiligung. Im Heart-Team fiel die Entscheidung zur Bypass-OP.\n# Krankheitsgeschichte / Vorgeschichte\nSeit Jahren bestehen Hypertonie und Typ-2-Diabetes; die Medikamente wurden unregelmäßig eingenommen. Angina-Beschwerden seit ca. sechs Monaten, zunehmend. Raucher seit dem 20. Lebensjahr (~40 py). Vater Herzinfarkt mit 58.\n# Bisheriger Krankenhausverlauf\nStationäre Stabilisierung auf der Kardiologie, medikamentöse Einstellung, Optimierung der Diabetestherapie, Anpassung der Plättchenhemmung, präoperatives Assessment und Zahnsanierung. Heute OP-Tag.\n# Soziale Anamnese\nVerheiratet, zwei erwachsene Kinder, bis vor Kurzem als Lagerleiter körperlich aktiv. Wohnt mit Ehefrau im Eigenheim (Treppen). Sorge um spätere Belastbarkeit und Rückkehr in den Beruf. Ehefrau unterstützend, aber ängstlich.\n# Psychosoziale Aspekte & Erleben\nDeutlich angespannt, ausgeprägte Angst vor der Herz-Lungen-Maschine (<b>„Wird mein Herz angehalten?"</b>), hoher Informationsbedarf. Nikotinkarenz fällt schwer.`,
+ basis:`Koronaranatomie & Blutversorgung des Myokards\nAtherosklerose & Entstehung der KHK\nMyokardischämie & Herzinfarkt (zellulär)\nReizleitungssystem, EKG-Grundlagen\nFrank-Starling, Herzzeitvolumen\nTeam-Time-Out & WHO-Checkliste (interprofessionell)\nClosed-Loop-Kommunikation im OP-Team\nNotfall: Reanimation am offenen Herzen\nBegleiterkrankungen (Diabetes) perioperativ`,
+ ata:`Invasives hämodynamisches Monitoring (Arterie, ZVK)\nNarkoseführung beim Herzrisikopatienten\nAntikoagulation mit Heparin & ACT\nKardioplegie & Myokardprotektion\nKatecholamine & vasoaktive Substanzen`,
+ ota:`Aufbau & Prinzip der Herz-Lungen-Maschine\nSternotomie-Instrumentarium\nSterilität bei langen Eingriffen\nLagerung Rückenlage, Druckstellenprophylaxe\nGefäßentnahme (V. saphena / A. mammaria)`,
+ leit:`Was passiert beim Myokardinfarkt auf zellulärer Ebene – und warum zählt jede Minute?\nWelche Funktion übernimmt die Herz-Lungen-Maschine?\nWelche Gerinnungsparameter werden am offenen Herzen kritisch?`,
+ zugang:`Arterie (A. radialis li.) · mehrlumiger ZVK · periphere ZVK 18G + 16G · Blasenkatheter · TEE-Sonde`,
+ transfer:"Theorieblock „Herz-Kreislauf-System / Kardiologie\" – idealer Plenums-Fall zum Blockstart."});}
+
+function DOSS_ACH(){return caseDoss({
+ meta:`B. K. · ♀ · 54 J. · ASA II`,
+ premed:`# Stammdaten & Eingriff\nGröße / Gewicht: 165 cm / 82 kg · BMI 30,1 (Adipositas I)\nEingriff: Laparoskopische Cholezystektomie (elektiv)\nVerfahren: Allgemeinanästhesie (ITN), kontrollierte Beatmung\nASA: II\n# Diagnosen & Medikation\nHauptdiagnose: Symptomatische Cholezystolithiasis mit chronischer Cholezystitis\nNebendiagnosen: Art. Hypertonie · Hypothyreose (substituiert) · Z. n. Sectio\nDauermedikation: Ramipril · L-Thyroxin · gelegentlich Ibuprofen\nAllergien: <b>Penicillin</b> (Exanthem)\nNoxen: Nichtraucherin · Alkohol selten\n# Befunde & Status\nAtemweg: Mallampati II–III · kurzer Hals → erschwerte Intubation einkalkulieren\nVitalparameter: RR 134/82 · HF 78 · SpO₂ 98 % · afebril\nSonografie: Cholezystolithiasis · Wandverdickung 5 mm · kein Aufstau\nLabor: Bili & Lipase normal · GGT leicht erhöht · Hb 12,8\nNüchtern: ja\n# Anästhesieplan & Risiko\nBesonderheiten: hoher PONV-Score → Prophylaxe · periphere Zugänge · Wärmemanagement\nAntibiotikaprophylaxe: Cave Penicillinallergie → Alternativpräparat\nRisiko: PONV · Atemweg bei Adipositas · Allergie · Konversionsrisiko (offen)`,
+ fall:`# Aufnahmegrund & aktuelle Situation\nFrau B. K. stellte sich mehrfach mit kolikartigen Oberbauchschmerzen nach fettreichen Mahlzeiten vor, zuletzt mit Übelkeit. Sonografisch gesicherte Steine und chronische Cholezystitis. Elektive Aufnahme zur Lap-Chole.\n# Krankheitsgeschichte / Vorgeschichte\nErste Beschwerden vor rund einem Jahr, anfangs als „Magenprobleme" verkannt. Mehrere Koliken, eine mit Notaufnahme-Vorstellung. Bekannte Hypothyreose und Hypertonie. Vor 20 Jahren Sectio in komplikationsloser Vollnarkose.\n# Bisheriger Krankenhausverlauf\nElektive Aufnahme am Vortag, präop Diagnostik, chirurgische und anästhesiologische Aufklärung, nüchtern ab Mitternacht. Heute OP.\n# Soziale Anamnese\n54 J., verheiratet, zwei erwachsene Kinder, berufstätig als Verkäuferin (stehende Tätigkeit). Hauptverantwortlich für Haushalt und pflegt zusätzlich die eigene Mutter (Teilzeit). Sorge um rasche Genesung und Rückkehr.\n# Psychosoziale Aspekte & Erleben\nLeicht angespannt, besorgt v. a. wegen der <b>Penicillinallergie</b>. Wunsch nach rascher Entlassung wegen der Pflege der Mutter.`,
+ basis:`Anatomie Leber, Gallenwege & Gallenblase\nGallenbildung & Fettverdauung\nCholelithiasis / Cholezystitis – Entstehung\nIkterus & Gallengangsverschluss\nWundheilung\nHygiene & Asepsis (interprofessionell)\nCritical View of Safety & Patientensicherheit\nKomplikation: Gallengangsverletzung\nDokumentation`,
+ ata:`Narkose bei Laparoskopie\nWirkung des CO₂-Pneumoperitoneums auf Beatmung/Kreislauf\nPONV-Prophylaxe\nWärmemanagement\nKurzstationäres / ambulantes Konzept`,
+ ota:`Laparoskopie-Turm, Optik, Insufflator\nTrokarplatzierung & Clip-Technik\nHF-Chirurgie sicher anwenden (Cave Gallengang)\nPräparatebergung\nLagerung (Anti-Trendelenburg, Linksdrehung)`,
+ leit:`Wie verändert das CO₂-Pneumoperitoneum Atmung und Kreislauf?\nWelche Strukturen müssen vor dem Clippen sicher identifiziert sein?\nWelche Vorteile bringt die minimal-invasive Technik?`,
+ zugang:`Periphere Venenverweilkanüle 18G (re. Handrücken) · Blasenkatheter bei Bedarf`,
+ transfer:"Theorieblöcke „Verdauungssystem / Leber & Gallenwege\" und „Minimalinvasive Chirurgie\"."});}
+
+function DOSS_URO(){return caseDoss({
+ meta:`E. S. · ♂ · 68 J. · ASA II–III`,
+ premed:`# Stammdaten & Eingriff\nGröße / Gewicht: 174 cm / 80 kg · BMI 26,4\nEingriff: Transurethrale Resektion der Prostata (TUR-P), elektiv\nVerfahren: Spinalanästhesie geplant (alternativ ITN) · Steinschnittlagerung\nASA: II–III\n# Diagnosen & Medikation\nHauptdiagnose: Benigne Prostatahyperplasie mit Blasenentleerungsstörung, rezid. Harnverhalt, Restharn\nNebendiagnosen: KHK (Z. n. Stent vor 4 J.) · Hypertonie · permanentes Vorhofflimmern · leichte COPD\nDauermedikation: Apixaban (DOAK, pausiert) · Metoprolol · ASS 100 · Tamsulosin · Inhalativa\nAllergien: keine bekannt\nNoxen: Ex-Raucher (~30 py, sistiert vor 5 J.)\n# Befunde & Status\nAtemweg: Mallampati II · unauffällig (relevant bei Konversion zur ITN)\nVitalparameter: RR 142/88 · HF 76 (VHF, frequenzkontrolliert) · SpO₂ 95 %\nEKG / Echo: Vorhofflimmern, frequenzkontrolliert · EF 55 %\nLabor: Na⁺ 139 · K⁺ 4,2 · Krea 1,1 · Hb 13,5 · Gerinnung im Ziel nach DOAK-Pause\nNüchtern: ja\n# Anästhesieplan & Risiko\nBegründung Verfahren: Spinalanästhesie bevorzugt → wacher Patient → frühe Erkennung des TUR-Syndroms\nBesonderheiten: DOAK-Pausen-Management · Steinschnittlagerung mit Nerven-/Druckschutz · Bilanzierung Spülflüssigkeit\nRisiko: TUR-Syndrom (Hyponatriämie) · kardiale Vorerkrankung · Antikoagulation · Lagerungsschäden`,
+ fall:`# Aufnahmegrund & aktuelle Situation\nHerr E. S. wird zur elektiven TUR-P aufgenommen, nachdem es zuletzt zweimal zu akutem Harnverhalt mit Katheterisierung kam. Zunehmende Nykturie, abgeschwächter Strahl, Restharn ~180 ml.\n# Krankheitsgeschichte / Vorgeschichte\nBPH seit Jahren bekannt, zunächst medikamentös (Tamsulosin), zuletzt unzureichend. KHK mit Stent vor 4 Jahren (stabil), permanentes Vorhofflimmern unter DOAK, COPD bei sistiertem Nikotinkonsum.\n# Bisheriger Krankenhausverlauf\nAufnahme 2 Tage präop zur DOAK-Pausierung und kardialen Abklärung (Konsil: OP-Freigabe unter Frequenzkontrolle), urologische Vorbereitung, Aufklärung. Heute OP-Tag.\n# Soziale Anamnese\n68 J., seit 2 Jahren verwitwet, lebt allein im 2. OG ohne Aufzug; Tochter in der Nähe unterstützt. Ehemaliger Schlosser, jetzt Rentner. Sorge um Selbstständigkeit und Blasenfunktion; möchte „niemandem zur Last fallen".\n# Psychosoziale Aspekte & Erleben\nZurückhaltend, unsicher gegenüber Spinalanästhesie (<b>„Bekomme ich alles mit?"</b>), Informationsbedarf zum Ablauf. Einsamkeit seit der Verwitwung wird thematisiert.`,
+ basis:`Anatomie Niere & ableitende Harnwege\nProstata & benigne Prostatahyperplasie\nHarnbildung, Wasser- & Elektrolythaushalt\nTUR-Syndrom: Pathophysiologie der Hyponatriämie\nMiktion & Restharn\nBilanzierung & Kommunikation der Spülmenge (interprofessionell)\nFrühzeichen TUR-Syndrom im Team erkennen\nDatenschutz & Würde bei intimem Eingriff\nDokumentation`,
+ ata:`Spinalanästhesie vs. Allgemeinanästhesie\nErkennen & Management des TUR-Syndroms\nFlüssigkeits- & Elektrolytüberwachung\nSteinschnittlagerung – Risiken\nBilanzierung`,
+ ota:`TUR-Instrumentarium (Resektoskop, Elektroschlinge)\nSpülsystem & Spüllösung\nHF-Chirurgie monopolar/bipolar\nSteinschnittlagerung sicher durchführen\nUmgang mit Resektaten`,
+ leit:`Wie entsteht das TUR-Syndrom und woran erkennt man es früh?\nWarum wird oft die Spinalanästhesie bevorzugt?\nWelche Risiken birgt die Steinschnittlagerung?`,
+ zugang:`Periphere Venenverweilkanüle 18G · Blasenkatheter intraoperativ durch TUR-Optik`,
+ transfer:"Theorieblöcke „Harnsystem / Niere & ableitende Harnwege\" und „Wasser- & Elektrolythaushalt\"."});}
+
+function DOSS_MPG(){return trainDoss({meta:"nach §4 MPBetreibV",
+ desc:`Geräteeinweisung am HF-Chirurgiegerät zu Tagesbeginn: Wer ein aktives Medizinprodukt anwendet, muss nachweislich eingewiesen sein. Das HF-Gerät kommt heute in fast jedem Saal zum Einsatz.`,
+ lz:`Rechtsgrundlage MPBetreibV & Einweisungspflicht benennen\nFunktionsprinzip monopolar / bipolar erklären\nGefahren erkennen: Verbrennung, Neutralelektrode, Brandgefahr\nSichere Anwendung & Dokumentation`,
+ bz:`Lernfeld „Medizinprodukte & Medizintechnik"\n§4 MPBetreibV\nVerbindung zu den Lehrfällen des Tages`,
+ md:`Geräteschulung anhand der Hersteller-Gebrauchsanweisung\nDemonstration am Gerät\nPraktische Übung in Kleingruppen`,
+ di:"Digitale Einweisungs- & Gerätedokumentation\nVernetzte / integrierte OP-Geräte\nUDI – eindeutige Produktkennzeichnung"});}
+function DOSS_SKILLS(){return trainDoss({meta:"Skills-Lab · Simulation",
+ desc:`Am Tagesende üben die Auszubildenden im Skills-Lab geschützt das aseptische Arbeiten: steriles Ankleiden, Instrumententisch richten, im Team anreichen – mit Transfer zu den OP-Fällen des Tages.`,
+ lz:`Hygienische & chirurgische Händedesinfektion\nSteriles Ankleiden & Handschuhe\nInstrumentiertisch strukturiert aufbauen\nKorrektes & sicheres Anreichen im Team`,
+ bz:`Lernfelder „Hygiene & Infektionsprävention" und „Instrumentier-/Springertätigkeit"\nTransfer zu den Lehrfällen des Tages`,
+ md:`Simulationstraining im Skills-Lab\nPeer-Feedback & Checklisten\nWiederholtes Üben mit steigender Komplexität`,
+ di:"Video-Feedback zur Selbstreflexion\nSimulations-/VR-gestütztes Training\nDigitale Kompetenznachweise"});}
+
+/* ===== Dossiers: Schockraum / CRM / ACLS ===== */
+function DOSS_POLY(){return caseDoss({
+ meta:`Schockraum · Polytrauma · ATLS/ACLS`,
+ premed:`# Notfall-Kurzübersicht (Schockraum)\nPatient: zunächst unbekannt (♂, ~35 J. geschätzt)\nMechanismus: Hochrasanztrauma (PKW-Frontalkollision)\nVitalparameter: RR 88/54 · HF 124 · SpO₂ 91 % · GCS 12\nAtemweg: gefährdet → Indikation zur Notfallnarkose (RSI)\nVerfahren: erweiterte Schockraumversorgung nach ATLS-/ACLS-Logik\n# Erstbefund (cABCDE)\nc – kritische Blutung: offene Femurfraktur, instabiles Becken\nA – Atemweg: bedroht, Aspirationsgefahr\nB – Beatmung: AG links abgeschwächt → V. a. Hämatothorax\nC – Kreislauf: hämorrhagischer Schock, FAST positiv\nD – Neurologie: GCS 12, Pupillen isokor\nE – Exposition: Hypothermieschutz\n# Sofortmaßnahmen\nZugänge: 2 großlumig i. v. / i. o. · Massivtransfusionsprotokoll\nBildgebung: FAST, Trauma-CT (Polytrauma-Spirale)\nTeam: Schockraum-Team (Trauma · Anästhesie · Pflege · Radiologie)`,
+ fall:`# Einsatzmeldung & Aufnahme\nÜber die Leitstelle angekündigt: Verkehrsunfall mit eingeklemmter Person, Hochrasanztrauma. Der Patient wird kreislaufinstabil und intubationspflichtig in den Schockraum übernommen.\n# Verlauf im Schockraum\nStrukturierte Erstversorgung nach <b>ATLS/cABCDE</b> im Schockraum-Team. Parallele Maßnahmen: Atemwegssicherung (RSI), Volumen-/Transfusionstherapie, Beckenschlinge, Thoraxentlastung. Die Übergabe erfolgt strukturiert per SBAR.\n# Weiterversorgung\nNach Trauma-CT Entscheidung zur notfallmäßigen operativen Versorgung (Damage Control Surgery), anschließend Verlegung auf die Intensivstation.\n# Lerngegenstand\nErweiterte Schockraumversorgung vor dem Hintergrund des ACLS: Algorithmen, Teamrollen, Kommandokommunikation (CRM II) und Priorisierung unter Zeitdruck.`,
+ basis:`ATLS- / cABCDE-Schema\nPathophysiologie des Schocks (hämorrhagisch, traumatisch)\nPolytrauma-Definition & tödliche Trias\nACLS-/Reanimationsalgorithmus (Schnittstelle)\nSchockraum-Konzept & Teamrollen (interprofessionell)\nCRM II – Kommando- & Closed-Loop-Kommunikation\nSBAR-Übergabe\nPriorisierung & Triage-Logik`,
+ ata:`Notfallnarkose / RSI bei Aspirationsgefahr\nErweitertes Atemwegsmanagement (SGA, Videolaryngoskopie, EFONA, SALAD)\nMassivtransfusion & Gerinnungsmanagement (Damage Control Resuscitation)\nKatecholamine, Volumen- & Temperaturmanagement\nMonitoring im Schockraum`,
+ ota:`Schockraum-Setup & Notfall-Instrumentarium\nVorbereitung Damage Control Surgery\nThoraxdrainage- & Beckenschlinge-Material\nSterilität unter Zeitdruck\nSchnittstelle Schockraum → OP`,
+ leit:`Wie läuft die Erstversorgung nach cABCDE ab – und wer übernimmt welche Rolle im Team?\nWo berühren sich ACLS und ATLS in der Schockraumversorgung?\nWie sichert Kommando- und Closed-Loop-Kommunikation die Patientensicherheit?`,
+ zugang:`2× großlumig i.v. 14G · i.o. bei fehlendem Zugang · arterieller Zugang (A. radialis) · Blasenkatheter`,
+ transfer:"Theorieblöcke „Notfallmanagement (ME 7)\", „Schockraum (ME 3.3)\" und „erweiterte Schockraumversorgung / ACLS\" – curricularer Höhepunkt des Ereignismodus."});}
+
+function DOSS_CRM1(){return trainDoss({meta:"CRM I · Faktor Mensch",
+ desc:`Einstieg ins Crisis Resource Management: Wie beeinflussen menschliche Faktoren (Wahrnehmung, Aufmerksamkeit, Kommunikation, Fehler) die Sicherheit im OP? Grundlage für den späteren Ereignismodus.`,
+ lz:`Faktor Mensch & typische Fehlerquellen benennen\n„10 Sekunden für 10 Minuten"-Prinzip verstehen\nGrundregeln der Teamkommunikation anwenden\nSaal-Check als Sicherheitsroutine durchführen`,
+ bz:`Lernfeld „Kommunikation & Teamarbeit (CRM I)"\nME 2.2 (Saal-Check, Narkosearbeitsplatz)\nBasis für CRM II in Drittel 2`,
+ md:`Kurzinput · Video-Analyse · Reflexion\nSaal-Check-Übung in Kleingruppen`,
+ di:"Digitale Checklisten & Team-Time-Out-Tools\nDigitale Saal-Dokumentation"});}
+
+function DOSS_ACLS(){return trainDoss({meta:"ACLS-Refresher · SBAR",
+ desc:`Auffrischung Advanced Cardiac Life Support und strukturierte Übergabe (SBAR) als Vorbereitung auf den Ereignismodus mit echten Notfällen im Schockraum.`,
+ lz:`ACLS-Algorithmus (Rhythmen, Medikamente) sicher wiedergeben\nSBAR-Schema bei der Übergabe anwenden\nClosed-Loop-Kommunikation umsetzen\nRollen im Reanimationsteam kennen`,
+ bz:`Lernfeld „Notfallmanagement (ME 7)"\nME 6.2 (SBAR, Closed-Loop-Kommunikation)\nSchnittstelle Schockraum (ME 3.3)`,
+ md:`Skills-Training · Szenarientraining · Debriefing`,
+ di:"Feedback-/Debriefing-Tools\nDigitale Notfall-Algorithmen / Cognitive Aids"});}
+
+/* ===== Preset-Pläne ===== */
+const _mk=o=>Object.assign({id:uid(),status:"planned"},o);
+const _col=(saal,fach,accent,blocks)=>({id:uid(),saal,fach,accent,hidden:false,blocks});
+
+function makeYear1(){return {id:"preset_y1",
+ title:`1. Jahr · einfaches Programm`,
+ date:`Mo · KW 1`,
+ profile:["2 Säle","Standardeingriffe","Programm bis 16:00"],
+ dayStart:`07:30",dayEnd:"16:00`,
+ columns:[
+  _col("Saal 1","Allgemeinchirurgie","#5E8C5A",[
+    _mk({type:"train",start:"07:30",end:"08:30",eyebrow:"Fortbildung",title:"HF-Geräteeinweisung & Saal-Check",sub:"alle Auszubildenden",dossier:DOSS_MPG()}),
+    _mk({type:"case",start:"09:00",end:"10:30",eyebrow:"Lehrfall",title:"Lap. Cholezystektomie",sub:"B. K. · ♀ · 54 J.",dossier:DOSS_ACH()}),
+    _mk({type:"turn",start:"10:30",end:"10:50",title:"Wechsel"}),
+    _mk({type:"routine",start:"11:00",end:"12:15",title:"Leistenhernie (TAPP)",sub:"♂ · 41 J. · ASA I · 178/80"}),
+    _mk({type:"turn",start:"12:15",end:"12:45",title:"Wechsel"}),
+    _mk({type:"routine",start:"12:45",end:"14:00",title:"Appendektomie (lap.)",sub:"♀ · 24 J. · ASA I · 168/62"}),
+    _mk({type:"turn",start:"14:00",end:"14:30",title:"Wechsel"}),
+    _mk({type:"routine",start:"14:30",end:"16:00",title:"Hemithyreoidektomie (Struma)",sub:"♀ · 49 J. · ASA II · 167/72"}),
+  ]),
+  _col("Saal 2","Orthopädie / Handchirurgie","#B9892A",[
+    _mk({type:"routine",start:"08:55",end:"10:00",title:"Knie-Arthroskopie",sub:"♂ · 33 J. · ASA I · 182/88"}),
+    _mk({type:"turn",start:"10:00",end:"10:20",title:"Wechsel"}),
+    _mk({type:"routine",start:"10:20",end:"11:35",title:"Osteosynthese distaler Radius",sub:"♀ · 57 J. · ASA II · 165/70"}),
+    _mk({type:"turn",start:"11:35",end:"11:55",title:"Wechsel"}),
+    _mk({type:"routine",start:"11:55",end:"13:10",title:"Karpaltunnel-Spaltung",sub:"♀ · 62 J. · ASA II · 160/74"}),
+    _mk({type:"turn",start:"13:10",end:"13:30",title:"Wechsel"}),
+    _mk({type:"routine",start:"13:30",end:"16:00",title:"Hallux-valgus-Korrektur",sub:"♀ · 55 J. · ASA II · 163/78"}),
+  ]),
+ ]};}
+
+function makeYear2(){return {id:"preset_y2",
+ title:"2. Jahr · mit Notfällen & Außerplanmäßigem",
+ date:"Mo · KW 1",
+ profile:["3 Säle + Schockraum","Notfälle · Außerplanmäßiges · Geräteausfall","Säle bis 17–18:00"],
+ dayStart:"07:30",dayEnd:"18:30",
+ columns:[
+  _col("Saal 1","Allgemein-/Viszeralchirurgie","#5E8C5A",[
+    _mk({type:"train",start:"07:30",end:"08:30",eyebrow:"Fortbildung",title:"ACLS-Refresher & SBAR-Übergabe",sub:"alle Auszubildenden",dossier:DOSS_ACLS()}),
+    _mk({type:"case",start:"09:00",end:"10:30",eyebrow:"Lehrfall",title:"Lap. Cholezystektomie",sub:"B. K. · ♀ · 54 J.",dossier:DOSS_ACH()}),
+    _mk({type:"turn",start:"10:30",end:"10:50",title:"Wechsel"}),
+    _mk({type:"routine",start:"11:00",end:"13:00",title:"Hemikolektomie re.",sub:"♂ · 69 J. · ASA III · 178/92 · KHK"}),
+    _mk({type:"turn",start:"13:00",end:"13:30",title:"Wechsel"}),
+    _mk({type:"routine",start:"13:30",end:"15:00",title:"Lap. Sigmaresektion",sub:"♀ · 64 J. · ASA II · 170/80"}),
+    _mk({type:"turn",start:"15:00",end:"15:30",title:"Wechsel"}),
+    _mk({type:"routine",status:"unplanned",start:"15:30",end:"17:30",title:"Außerplanmäßig: Notfall-Laparotomie (Perforation)",sub:"♂ · 58 J. · ASA III E · 175/85"}),
+  ]),
+  _col("Saal 2","Unfall / Orthopädie","#B9892A",[
+    _mk({type:"routine",start:"08:55",end:"10:45",title:"Hüft-TEP",sub:"♀ · 78 J. · ASA III · 162/58 · Osteoporose"}),
+    _mk({type:"turn",start:"10:45",end:"11:05",title:"Wechsel"}),
+    _mk({type:"routine",start:"11:15",end:"12:45",title:"Knie-TEP",sub:"♂ · 64 J. · ASA II · 176/110 · Adipositas"}),
+    _mk({type:"turn",status:"unplanned",start:"12:45",end:"13:30",title:"⚠ Geräteausfall: HF-Gerät defekt – Saal-Stopp",sub:"Reparatur / Ersatzgerät"}),
+    _mk({type:"routine",start:"13:30",end:"15:00",title:"Sprunggelenk-Osteosynthese",sub:"♂ · 29 J. · ASA I · 185/82"}),
+    _mk({type:"turn",start:"15:00",end:"15:30",title:"Wechsel"}),
+    _mk({type:"routine",start:"15:30",end:"17:30",title:"Femur-/Tibia-Versorgung (Polytrauma)",sub:"♂ · 47 J. · ASA III E · 180/88"}),
+  ]),
+  _col("Saal 3","HNO / Gynäkologie","#C2608C",[
+    _mk({type:"routine",start:"08:50",end:"09:40",title:"Adenotomie (Kind)",sub:"♂ · 5 J. · ASA I · 110/19 · Pädiatrie"}),
+    _mk({type:"turn",start:"09:40",end:"10:00",title:"Wechsel"}),
+    _mk({type:"routine",start:"10:10",end:"11:30",title:"Tonsillektomie",sub:"♀ · 14 J. · ASA I · 162/52"}),
+    _mk({type:"turn",start:"11:30",end:"12:00",title:"Wechsel"}),
+    _mk({type:"routine",start:"12:00",end:"13:30",title:"Sectio caesarea (sekundär)",sub:"♀ · 32 J. · ASA II · 170/82 · Gestationsdiabetes"}),
+    _mk({type:"turn",start:"13:30",end:"14:00",title:"Wechsel"}),
+    _mk({type:"routine",start:"14:00",end:"16:00",title:"Lap. Hysterektomie",sub:"♀ · 58 J. · ASA II · 167/95 · Adipositas"}),
+  ]),
+  _col("Schockraum","Funktionsbereich · Notfall","#B23A48",[
+    _mk({type:"case",status:"unplanned",start:"10:30",end:"12:30",eyebrow:"Notfall · ATLS/ACLS",title:"Schockraum: Polytrauma (Verkehrsunfall)",sub:"♂ · ~35 J. · ASA V E",dossier:DOSS_POLY()}),
+    _mk({type:"turn",start:"12:30",end:"13:00",title:"Schockraum-Reset"}),
+    _mk({type:"routine",status:"unplanned",start:"14:30",end:"15:45",title:"Schockraum: instabile GI-Blutung",sub:"♂ · 61 J. · ASA III E · 178/80"}),
+    _mk({type:"routine",status:"unplanned",start:"16:30",end:"18:00",title:"Schockraum: SHT nach Sturz",sub:"♀ · 74 J. · ASA IV E · 158/66"}),
+  ]),
+ ]};}
+
+function makeYear3(){return {id:"preset_y3",
+ title:"3. Jahr · Vollbetrieb",
+ date:"Mo · KW 1",
+ profile:["6 Säle + Schockraum","komplexe & seltene Eingriffe","Vollauslastung · einzelne Säle bis 18:30","parallele Notfälle"],
+ dayStart:"07:30",dayEnd:"19:00",
+ columns:[
+  _col("Saal 1","Herzchirurgie","#B23A48",[
+    _mk({type:"train",start:"07:30",end:"08:30",eyebrow:"Fortbildung",title:"ACLS-Refresher & Schockraum-Briefing",sub:"alle Auszubildenden",dossier:DOSS_ACLS()}),
+    _mk({type:"case",start:"09:00",end:"13:30",eyebrow:"Lehrfall",title:"Aortokoronarer 3-fach-Bypass (CABG)",sub:"H. M. · ♂ · 64 J.",dossier:DOSS_HERZ()}),
+    _mk({type:"turn",start:"13:30",end:"13:50",title:"Ausleitung · Wechsel"}),
+    _mk({type:"routine",start:"14:15",end:"17:30",title:"Aortenklappenersatz (Hybrid)",sub:"♀ · 79 J. · ASA IV · 160/70 · KHK, Niereninsuff."}),
+  ]),
+  _col("Saal 2","Neurochirurgie","#6E5AA6",[
+    _mk({type:"routine",start:"09:00",end:"13:00",title:"Kraniotomie (Tumorresektion)",sub:"♀ · 51 J. · ASA III · 168/74 · Hirntumor"}),
+    _mk({type:"turn",start:"13:00",end:"13:20",title:"Wechsel"}),
+    _mk({type:"routine",start:"13:30",end:"16:30",title:"Dorsale Spondylodese",sub:"♂ · 66 J. · ASA III · 180/96"}),
+    _mk({type:"turn",start:"16:30",end:"16:45",title:"Wechsel"}),
+    _mk({type:"routine",status:"unplanned",start:"16:45",end:"18:00",title:"Außerplanmäßig: akute SAB (Aneurysma-Clipping)",sub:"♀ · 57 J. · ASA IV E · 165/72"}),
+  ]),
+  _col("Saal 3","Gefäßchirurgie","#2E6FA6",[
+    _mk({type:"routine",start:"09:00",end:"11:45",title:"Bauchaortenaneurysma (offen)",sub:"♂ · 73 J. · ASA IV · 175/82 · COPD GOLD III"}),
+    _mk({type:"turn",start:"11:45",end:"12:05",title:"Wechsel"}),
+    _mk({type:"routine",start:"12:15",end:"14:15",title:"Carotis-TEA",sub:"♂ · 70 J. · ASA III · 172/85 · Z. n. TIA"}),
+    _mk({type:"turn",start:"14:15",end:"14:45",title:"Wechsel"}),
+    _mk({type:"routine",start:"14:45",end:"16:30",title:"AV-Fistel (Dialyse-Shunt)",sub:"♂ · 59 J. · ASA III · 170/88 · Dialyse"}),
+  ]),
+  _col("Saal 4","Viszeralchirurgie","#5E8C5A",[
+    _mk({type:"routine",start:"09:00",end:"13:30",title:"Whipple-OP (Pankreaskopf-CA)",sub:"♀ · 63 J. · ASA III · 166/60 · Onkologie"}),
+    _mk({type:"turn",start:"13:30",end:"13:50",title:"Wechsel"}),
+    _mk({type:"routine",status:"cancelled",start:"14:00",end:"16:00",title:"Elektive Sigmaresektion — Entfällt",sub:"♂ · 59 J. · ASA II — Kapazität für Notfall"}),
+    _mk({type:"routine",status:"unplanned",start:"14:00",end:"16:30",title:"Außerplanmäßig: Notfall-Laparotomie (Ileus)",sub:"♂ · 71 J. · ASA III E · 174/78"}),
+  ]),
+  _col("Saal 5","Urologie","#2E7D9A",[
+    _mk({type:"case",start:"08:55",end:"10:15",eyebrow:"Lehrfall",title:"TUR-Prostata",sub:"E. S. · ♂ · 68 J.",dossier:DOSS_URO()}),
+    _mk({type:"turn",start:"10:15",end:"10:35",title:"Wechsel"}),
+    _mk({type:"routine",start:"10:45",end:"13:15",title:"Nephrektomie (Nierentumor)",sub:"♂ · 67 J. · ASA III · 178/90"}),
+    _mk({type:"turn",start:"13:15",end:"13:45",title:"Wechsel"}),
+    _mk({type:"routine",start:"13:45",end:"16:00",title:"Zystektomie + Neoblase",sub:"♂ · 64 J. · ASA III · 175/85 · Onkologie"}),
+  ]),
+  _col("Schockraum","Funktionsbereich · parallele Notfälle","#C8641E",[
+    _mk({type:"case",status:"unplanned",start:"09:30",end:"12:00",eyebrow:"Notfall A · ATLS",title:"Schockraum A: Polytrauma (Sturz aus Höhe)",sub:"♂ · ~42 J. · ASA V E",dossier:DOSS_POLY()}),
+    _mk({type:"routine",status:"unplanned",start:"10:15",end:"12:30",title:"Schockraum B: Pädiatrischer Notfall (PALS)",sub:"♀ · 6 J. · ASA IV E · 118/22"}),
+    _mk({type:"turn",start:"12:30",end:"13:00",title:"Schockraum-Reset"}),
+    _mk({type:"routine",status:"unplanned",start:"14:30",end:"16:00",title:"Schockraum: innerklinische Reanimation",sub:"♂ · 68 J. · ASA IV E"}),
+    _mk({type:"routine",status:"unplanned",start:"16:30",end:"18:30",title:"Schockraum: Verbrennungstrauma",sub:"♀ · 39 J. · ASA IV E · 170/68"}),
+  ]),
+ ]};}
+
+function installPresets(force){const defs={preset_y1:makeYear1,preset_y2:makeYear2,preset_y3:makeYear3};Object.keys(defs).forEach(id=>{if(force||!state.plans[id])state.plans[id]=defs[id]();});}
+
+/* ===== Seed: 6 Säle ===== */
+function seed(){
+  const pid=uid();
+  const mk=o=>Object.assign({id:uid(),status:"planned"},o);
+  const col=(saal,fach,accent,blocks)=>({id:uid(),saal,fach,accent,hidden:false,blocks});
+  const plan={id:pid,title:"Tagesplan · Block Herz-Kreislauf & Notfall",date:"Mo · KW 1",dayStart:"07:00",dayEnd:"17:00",
+   columns:[
+    col("Saal 1","Herzchirurgie","#B23A48",[
+      mk({type:"train",start:"08:00",end:"09:00",eyebrow:"Fortbildung",title:"Einweisung HF-Chirurgiegerät",sub:"§4 MPBetreibV",dossier:DOSS_MPG()}),
+      mk({type:"case",start:"09:30",end:"14:00",eyebrow:"Lehrfall",title:"Aortokoronarer 3-fach-Bypass (CABG)",sub:"H. M. · ♂ · 64 J.",dossier:DOSS_HERZ()}),
+      mk({type:"turn",start:"14:00",end:"14:20",title:"Ausleitung · Wechsel"}),
+      mk({type:"routine",start:"14:45",end:"16:15",title:"Schrittmacher / AICD-Wechsel",sub:"♀ · 77 J. · ASA III · 158/61 · perm. VHF"}),
+    ]),
+    col("Saal 2","Viszeralchirurgie","#5E8C5A",[
+      mk({type:"case",start:"08:15",end:"09:45",eyebrow:"Lehrfall",title:"Lap. Cholezystektomie",sub:"B. K. · ♀ · 54 J.",dossier:DOSS_ACH()}),
+      mk({type:"turn",start:"09:45",end:"10:05",title:"Wechsel"}),
+      mk({type:"routine",start:"10:15",end:"12:00",title:"Hemikolektomie re. (Kolon-CA)",sub:"♂ · 71 J. · ASA III · 180/96 · KHK, Z. n. Apoplex"}),
+      mk({type:"turn",start:"12:00",end:"12:30",title:"Wechsel"}),
+      mk({type:"routine",start:"12:30",end:"14:00",title:"Leistenhernie (TAPP)",sub:"♂ · 29 J. · ASA I · 191/78 · gesund"}),
+    ]),
+    col("Saal 3","Unfall / Orthopädie","#B9892A",[
+      mk({type:"routine",start:"08:10",end:"10:00",title:"Hüft-TEP",sub:"♀ · 82 J. · ASA III · 160/54 · Osteoporose, Demenz"}),
+      mk({type:"turn",start:"10:00",end:"10:20",title:"Wechsel"}),
+      mk({type:"routine",start:"10:30",end:"12:00",title:"Knie-TEP",sub:"♂ · 64 J. · ASA II · 178/119 · Adipositas III (BMI 37)"}),
+      mk({type:"routine",status:"unplanned",start:"11:15",end:"12:45",title:"Außerplanmäßig: offene US-Fraktur",sub:"♂ · 38 J. · ASA II E · 182/90 · Sturz"}),
+      mk({type:"turn",start:"12:45",end:"13:15",title:"Wechsel"}),
+      mk({type:"routine",start:"13:15",end:"14:45",title:"Sprunggelenk-Osteosynthese",sub:"♀ · 16 J. · ASA I · 168/57 · Sportverletzung"}),
+    ]),
+    col("Saal 4","Gefäßchirurgie","#2E6FA6",[
+      mk({type:"routine",start:"08:15",end:"11:00",title:"Bauchaortenaneurysma (offen)",sub:"♂ · 73 J. · ASA IV · 175/82 · COPD GOLD III, Niereninsuff."}),
+      mk({type:"turn",start:"11:00",end:"11:20",title:"Wechsel"}),
+      mk({type:"routine",start:"11:30",end:"13:00",title:"Varizen-OP (Stripping)",sub:"♀ · 48 J. · ASA II · 165/70 · Raucherin"}),
+      mk({type:"turn",start:"13:00",end:"13:30",title:"Wechsel"}),
+      mk({type:"routine",start:"13:30",end:"15:00",title:"AV-Fistel (Dialyse-Shunt)",sub:"♂ · 59 J. · ASA III · 170/88 · term. Niereninsuff., Dialyse"}),
+    ]),
+    col("Saal 5","Gynäkologie","#C2608C",[
+      mk({type:"routine",start:"08:25",end:"09:30",title:"Hysteroskopie",sub:"♀ · 35 J. · ASA I · 172/64"}),
+      mk({type:"turn",start:"09:30",end:"09:50",title:"Wechsel"}),
+      mk({type:"routine",start:"10:00",end:"12:00",title:"Lap. Hysterektomie",sub:"♀ · 58 J. · ASA II · 167/95 · Adipositas, Hypothyreose"}),
+      mk({type:"turn",start:"12:00",end:"12:30",title:"Wechsel"}),
+      mk({type:"routine",start:"12:30",end:"14:00",title:"Sectio caesarea (elektiv)",sub:"♀ · 41 J. · ASA II · 169/88 · Gestationsdiabetes"}),
+    ]),
+    col("Saal 6","Urologie","#2E7D9A",[
+      mk({type:"case",start:"08:10",end:"09:30",eyebrow:"Lehrfall",title:"TUR-Prostata",sub:"E. S. · ♂ · 68 J.",dossier:DOSS_URO()}),
+      mk({type:"turn",start:"09:30",end:"09:50",title:"Wechsel"}),
+      mk({type:"routine",start:"10:00",end:"11:30",title:"Ureterorenoskopie (Stein)",sub:"♂ · 44 J. · ASA II · 183/101 · Nephrolithiasis rezid."}),
+      mk({type:"turn",start:"11:30",end:"12:00",title:"Wechsel"}),
+      mk({type:"routine",start:"12:00",end:"13:30",title:"Zystoskopie-Programm",sub:"diverse · ambulant"}),
+      mk({type:"turn",start:"13:30",end:"14:00",title:"Wechsel"}),
+      mk({type:"train",start:"14:00",end:"15:00",eyebrow:"Fortbildung",title:"Skills-Training: Steriles Instrumentieren",sub:"Skills-Lab",dossier:DOSS_SKILLS()}),
+    ]),
+   ]};
+  state.plans[pid]=plan;state.activePlanId=pid;
+}
+
+/* ===== Toolbar ===== */
+function renderToolbar(){
+  const p=activePlan();
+  const planOpts=Object.values(state.plans).map(pl=>`<option value="${pl.id}" ${pl.id===state.activePlanId?"selected":""}>${esc(pl.title)}</option>`).join("");
+  $("#toolbar").innerHTML=`
+   <div class="grp"><span class="lbl-mono">Plan</span>
+     <select id="planSel">${planOpts}</select>
+     <button class="btn sm" id="newPlan">+ Neu</button>
+     <button class="btn sm" id="dupPlan">Duplizieren</button>
+     <button class="btn sm danger" id="delPlan">Löschen</button></div>
+   <div class="sep"></div>
+   <div class="grp"><span class="lbl-mono">Modus</span>
+     <div class="seg"><button data-mode="view" aria-pressed="${state.mode==='view'}">Ansicht</button><button data-mode="edit" aria-pressed="${state.mode==='edit'}">Bearbeiten</button></div></div>
+   <div class="sep"></div>
+   <div class="grp"><button class="btn sm" id="addCol">+ Saal</button>
+     <span class="lbl-mono">Tag</span>${timePicker("dayStart",p.dayStart)}${timePicker("dayEnd",p.dayEnd)}</div>
+   <div class="sep"></div>
+   <div class="grp"><button class="btn sm" id="exportBtn">Export JSON</button><button class="btn sm" id="importBtn">Import JSON</button></div>
+   <span class="save-ind" id="saveInd">● Bereit</span>`;
+  $("#planSel").onchange=e=>{state.activePlanId=e.target.value;state.selBlockId=null;state.selColId=null;renderAll();};
+  $("#newPlan").onclick=newPlan;$("#dupPlan").onclick=dupPlan;$("#delPlan").onclick=delPlan;$("#addCol").onclick=addColumn;
+  bindTimePicker("dayStart",v=>{p.dayStart=v;save();renderBoard();});
+  bindTimePicker("dayEnd",v=>{p.dayEnd=v;save();renderBoard();});
+  $("#exportBtn").onclick=exportJSON;$("#importBtn").onclick=()=>$("#importFile").click();
+  $("#toolbar").querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;document.body.dataset.mode=state.mode;renderToolbar();renderHint();renderBoard();renderInspector();});
+}
+function renderHint(){$("#modeHint").textContent=state.mode==="edit"
+  ? "Bearbeiten: Block ziehen = verschieben · anklicken = bearbeiten · „+\" im Spaltenkopf = neuer Block · Spaltenkopf = Saal bearbeiten. Überlappende Termine teilen sich automatisch die Spalte."
+  : "Ansicht: Klick auf Lehrfall/Fortbildung öffnet den Fallbericht. Häkchen oben blenden Säle ein/aus.";}
+function renderPlanMeta(){const p=activePlan();const chips=(p.profile||[]).map(x=>`<span class="pchip">${esc(x)}</span>`).join("");$("#planMeta").innerHTML=`<span class="plan-title" id="planTitle">${esc(p.title)}</span><span class="plan-date">${esc(p.date)}</span>${chips?`<div class="prof">${chips}</div>`:""}`;$("#planTitle").onclick=()=>{if(state.mode==="edit")renamePlan();};}
+function renderSaalbar(){
+  const p=activePlan();
+  $("#saalbar").innerHTML=`<span class="sbttl">Säle</span>`+p.columns.map(c=>`<label class="${c.hidden?'off':''}" data-c="${c.id}"><input type="checkbox" ${c.hidden?'':'checked'}><span class="dotc" style="background:${c.accent}"></span>${esc(c.saal)}</label>`).join("");
+  $("#saalbar").querySelectorAll("label").forEach(l=>{l.querySelector("input").onchange=e=>{const c=p.columns.find(x=>x.id===l.dataset.c);c.hidden=!e.target.checked;save();renderSaalbar();renderBoard();};});
+}
+
+/* ===== Lane layout (Outlook-style) ===== */
+function layoutLanes(blocks){
+  const items=blocks.map(b=>({b,s:toMin(b.start),e:toMin(b.end)})).sort((a,z)=>a.s-z.s||a.e-z.e);
+  const out={};let cluster=[],clusterEnd=-1e9;
+  function flush(){const lanes=[];cluster.forEach(it=>{let placed=false;for(let i=0;i<lanes.length;i++){if(lanes[i]<=it.s){lanes[i]=it.e;it.lane=i;placed=true;break;}}if(!placed){it.lane=lanes.length;lanes.push(it.e);}});const cols=lanes.length;cluster.forEach(it=>out[it.b.id]={lane:it.lane,cols});cluster=[];clusterEnd=-1e9;}
+  items.forEach(it=>{if(cluster.length&&it.s>=clusterEnd)flush();cluster.push(it);clusterEnd=Math.max(clusterEnd,it.e);});
+  if(cluster.length)flush();
+  return out;
+}
+
+/* ===== Board ===== */
+function renderBoard(){
+  const p=activePlan();
+  const cols=p.columns.filter(c=>!c.hidden);
+  const base=toMin(p.dayStart),total=toMin(p.dayEnd)-base,H=total*PX;
+  const board=$("#board");
+  board.style.gridTemplateColumns=`54px repeat(${cols.length},minmax(190px,1fr))`;
+  board.style.setProperty("--hour-px",HOURPX+"px");
+  let html=`<div class="colhead axis-h"><span class="lbl-mono">Uhrzeit</span></div>`;
+  cols.forEach(c=>{html+=`<div class="colhead editable" data-col="${c.id}" style="--accent:${c.accent}"><span class="saal">${esc(c.saal)}</span><div class="fach">${esc(c.fach)}</div><button class="addblk" data-addcol="${c.id}" title="Block hinzufügen">+</button></div>`;});
+  html+=`<div class="axis"><div class="axis-track" style="height:${H}px" id="axisTrack"></div></div>`;
+  cols.forEach(c=>{html+=`<div class="track" data-track="${c.id}" style="height:${H}px"></div>`;});
+  board.innerHTML=html;
+  const at=$("#axisTrack");
+  const h0=Math.ceil(toMin(p.dayStart)/60),h1=Math.floor(toMin(p.dayEnd)/60);
+  for(let hr=h0;hr<=h1;hr++){const lb=document.createElement("div");lb.className="hour";lb.style.top=((hr*60-base)*PX)+"px";lb.textContent=(hr<10?"0":"")+hr+":00";at.appendChild(lb);}
+  cols.forEach(c=>{
+    const tr=board.querySelector(`[data-track="${c.id}"]`);
+    const lanes=layoutLanes(c.blocks);
+    c.blocks.forEach(b=>tr.appendChild(renderBlock(b,c,base,lanes[b.id]||{lane:0,cols:1})));
+  });
+  board.querySelectorAll(".colhead.editable").forEach(h=>{h.onclick=ev=>{if(ev.target.classList.contains("addblk"))return;if(state.mode!=="edit")return;selectColumn(h.dataset.col);};});
+  board.querySelectorAll(".addblk").forEach(btn=>btn.onclick=ev=>{ev.stopPropagation();addBlock(btn.dataset.addcol);});
+}
+function renderBlock(b,c,base,lane){
+  const top=(toMin(b.start)-base)*PX,h=(toMin(b.end)-toMin(b.start))*PX;
+  const isClickable=state.mode!=="edit"&&(b.type==="case"||b.type==="train"||b.type==="routine");
+  const node=document.createElement(state.mode==="edit"?"div":(isClickable?"button":"div"));
+  node.className="blk "+b.type;
+  node.style.top=top+"px";node.style.height=Math.max(20,h-3)+"px";
+  node.style.left=`calc(${(lane.lane/lane.cols*100)}% + 3px)`;
+  node.style.width=`calc(${100/lane.cols}% - 6px)`;
+  node.dataset.block=b.id;node.dataset.col=c.id;
+  if(lane.cols>1)node.classList.add("overlap");
+  if(b.type==="case"||b.type==="train"||b.type==="routine"){node.style.setProperty("--accent",c.accent);node.style.setProperty("--accent-tint",tint(c.accent));node.style.setProperty("--accent-bd",tintBd(c.accent));}
+  if(b.status==="cancelled")node.classList.add("cancelled");
+  if(state.selBlockId===b.id)node.classList.add("selected");
+  const tline=`${b.start}–${b.end}`;
+  let badge=b.status==="cancelled"?`<span class="badge entfaellt">Entfällt</span>`:(b.status==="unplanned"?`<span class="badge unplan">Außerplanmäßig</span>`:"");
+  if(b.type==="case"||b.type==="train")node.innerHTML=`<div class="t">${tline}</div>${b.eyebrow?`<div class="eb">${esc(b.eyebrow)}</div>`:""}<div class="nm">${esc(b.title)}</div>${b.sub?`<div class="sub">${esc(b.sub)}</div>`:""}${badge}${state.mode!=="edit"?`<div class="hint2">▸ Fallbericht öffnen</div>`:""}`;
+  else if(b.type==="routine")node.innerHTML=`<div class="t">${tline}</div><div class="nm">${esc(b.title)}</div>${b.sub?`<div class="sub">${esc(b.sub)}</div>`:""}${badge}`;
+  else if(b.type==="note")node.innerHTML=`<div class="t">${tline}</div><div class="nm">${esc(b.title)}</div>`;
+  else node.innerHTML=`<div class="t">${tline}</div><div class="nm">${esc(b.title)}</div>${badge}`;
+  if(state.mode==="edit"){
+    const rTop=document.createElement("div");rTop.className="rh rh-top";rTop.title="Startzeit ziehen";
+    const rBot=document.createElement("div");rBot.className="rh rh-bot";rBot.title="Endzeit ziehen";
+    node.appendChild(rTop);node.appendChild(rBot);
+    attachDrag(node,b,c,base);attachResize(node,b,c,base);
+  } else if(isClickable){node.classList.add("clickable");node.onclick=()=>openDossier(b,c);}
+  return node;
+}
+
+/* ===== Drag / select ===== */
+function attachDrag(node,b,c,base){
+  let dragging=false,moved=false,startY=0,origTop=0,pid=null;
+  node.addEventListener("pointerdown",e=>{if(e.target.closest("button,input,select,textarea,a"))return;dragging=true;moved=false;startY=e.clientY;origTop=parseFloat(node.style.top)||0;pid=e.pointerId;try{node.setPointerCapture(pid);}catch(_){}node.style.zIndex=30;node.style.cursor="grabbing";});
+  node.addEventListener("pointermove",e=>{if(!dragging)return;const dy=e.clientY-startY;if(Math.abs(dy)>3)moved=true;let nt=origTop+dy;if(nt<0)nt=0;node.style.top=nt+"px";});
+  node.addEventListener("pointerup",e=>{if(!dragging)return;dragging=false;node.style.cursor="";try{node.releasePointerCapture(pid);}catch(_){}if(moved){const dur=toMin(b.end)-toMin(b.start);let sm=Math.round((parseFloat(node.style.top)/PX)/5)*5+base;b.start=fromMin(sm);b.end=fromMin(sm+dur);save();renderBoard();if(state.selBlockId===b.id)renderInspector();}else selectBlock(c.id,b.id);});
+}
+function attachResize(node,b,c,base){
+  [".rh-top",".rh-bot"].forEach(sel=>{
+    const handle=node.querySelector(sel);if(!handle)return;
+    let drag=false,startY=0,pid=null,origTop=0,origH=0,isTop=sel===".rh-top";
+    handle.addEventListener("pointerdown",e=>{e.stopPropagation();drag=true;startY=e.clientY;origTop=parseFloat(node.style.top)||0;origH=parseFloat(node.style.height)||0;pid=e.pointerId;try{handle.setPointerCapture(pid);}catch(_){}});
+    handle.addEventListener("pointermove",e=>{if(!drag)return;const dy=e.clientY-startY;
+      if(isTop){const nt=origTop+dy,nh=origH-dy;if(nh>10){node.style.top=nt+"px";node.style.height=nh+"px";}}
+      else{const nh=origH+dy;if(nh>10)node.style.height=nh+"px";}
+    });
+    handle.addEventListener("pointerup",()=>{if(!drag)return;drag=false;try{handle.releasePointerCapture(pid);}catch(_){}
+      const newTop=parseFloat(node.style.top);const newH=parseFloat(node.style.height);
+      const newStart=Math.round((newTop/PX)/5)*5+base;
+      const newEnd=Math.round(((newTop+newH)/PX)/5)*5+base;
+      b.start=fromMin(Math.max(base,newStart));b.end=fromMin(Math.max(newStart+5,newEnd));
+      save();renderBoard();if(state.selBlockId===b.id)renderInspector();
+    });
+  });
+}
+function selectBlock(colId,blockId){state.selColId=null;state.selBlockId=blockId;renderBoard();renderInspector();}
+function selectColumn(colId){state.selColId=colId;state.selBlockId=null;renderBoard();renderInspector();}
+
+/* ===== Inspector ===== */
+function renderInspector(){const insp=$("#inspector");if(state.mode!=="edit"){insp.innerHTML="";return;}if(state.selColId)return renderColInspector(insp);if(state.selBlockId)return renderBlockInspector(insp);insp.innerHTML=`<div class="insp-head"><div class="k">Inspektor</div><div class="ti">Nichts ausgewählt</div></div><div class="empty-insp">Block anklicken oder Spaltenkopf wählen.<br><br>Mit „+\" im Spaltenkopf legst du einen neuen Block an – ein neuer Lehrfall enthält alle Felder (Prämed, Fallhistorie, Basis/ATA/OTA, Leitfragen).</div>`;}
+function field(label,inner,help){return `<div class="field"><label>${label}</label>${inner}${help?`<div class="help">${help}</div>`:""}</div>`;}
+function ta(id,val,ph){return `<textarea id="${id}" placeholder="${ph||""}">${esc(val)}</textarea>`;}
+function txt(id,val){return `<input type="text" id="${id}" value="${esc(val).replace(/"/g,'&quot;')}">`;}
+
+function renderColInspector(insp){
+  const p=activePlan();const c=p.columns.find(x=>x.id===state.selColId);if(!c){state.selColId=null;return renderInspector();}
+  insp.innerHTML=`<div class="insp-head"><div class="k">Saal / Spalte</div><div class="ti">${esc(c.saal)}</div></div><div class="insp-body">
+    ${field("Saal-Kürzel",txt("c_saal",c.saal))}
+    ${field("Fachgebiet",txt("c_fach",c.fach))}
+    ${field("Farbe",`<input type="color" id="c_color" value="${c.accent}"><div class="swatches" id="c_sw"></div>`)}
+    <div class="insp-actions"><button class="btn sm" id="c_left">◀ links</button><button class="btn sm" id="c_right">rechts ▶</button><button class="btn sm danger" id="c_del">Spalte löschen</button></div></div>`;
+  const sw=$("#c_sw");PALETTE.forEach(col=>{const b=document.createElement("button");b.className="sw";b.style.background=col;b.setAttribute("aria-pressed",col.toLowerCase()===c.accent.toLowerCase());b.onclick=()=>{c.accent=col;save();renderBoard();renderSaalbar();renderColInspector(insp);};sw.appendChild(b);});
+  $("#c_saal").oninput=e=>{c.saal=e.target.value;save();renderBoard();renderSaalbar();};
+  $("#c_fach").oninput=e=>{c.fach=e.target.value;save();renderBoard();};
+  $("#c_color").oninput=e=>{c.accent=e.target.value;save();renderBoard();renderSaalbar();};
+  $("#c_del").onclick=()=>{if(p.columns.length<=1){alert("Mindestens eine Spalte muss bestehen bleiben.");return;}if(confirm("Spalte „\"+c.saal+"" inkl. aller Blöcke löschen?")){p.columns=p.columns.filter(x=>x.id!==c.id);state.selColId=null;save();renderBoard();renderSaalbar();renderInspector();}};
+  const idx=p.columns.indexOf(c);
+  $("#c_left").onclick=()=>{if(idx>0){p.columns.splice(idx,1);p.columns.splice(idx-1,0,c);save();renderBoard();renderSaalbar();}};
+  $("#c_right").onclick=()=>{if(idx<p.columns.length-1){p.columns.splice(idx,1);p.columns.splice(idx+1,0,c);save();renderBoard();renderSaalbar();}};
+}
+
+function renderBlockInspector(insp){
+  const fb=findBlock(state.selBlockId);if(!fb){state.selBlockId=null;return renderInspector();}
+  const{col:c,blk:b}=fb;
+  const typeOpts=TYPES.map(t=>`<option value="${t[0]}" ${b.type===t[0]?"selected":""}>${t[1]}</option>`).join("");
+  const statusOpts=STATUS.map(s=>`<option value="${s[0]}" ${b.status===s[0]?"selected":""}>${s[1]}</option>`).join("");
+  let dossierHtml="";
+  if(b.type==="case"||b.type==="routine"){
+    const d=b.dossier&&b.dossier.kind==="case"?b.dossier:(b.dossier=emptyCaseDoss());
+    dossierHtml=`
+     <details class="acc" open><summary>Fallbericht · Prämed & Fallhistorie</summary><div class="acc-in">
+      ${field("Kopfzeile / Meta",ta("d_meta",d.metaText),"z. B. „M. K. · ♀ · 47 J. · ASA II\"")}
+      ${field("Prämed-Kurzübersicht",ta("d_premed",d.premedText),"„# Abschnitt\" = Überschrift, sonst „Schlüssel: Wert\".")}
+      ${field("Zugangsmanagement",ta("d_zugang",d.zugangText),"z. B. „PVK 18G · Arterie · ZVK · DK\" – je Zugang eine Zeile oder kommagetrennt.")}
+      ${field("Fallhistorie (Menüband im Fall)",ta("d_fall",d.fallText),"„# Überschrift\" je Abschnitt, darunter Fließtext. <b>…</b> = fett.")}
+     </div></details>
+     ${b.type==="case"?`<details class="acc"><summary>Anknüpfungspunkte · Reiter Basis / ATA / OTA</summary><div class="acc-in">
+      ${field("Basis (Grundlagen & interprofessionell)",ta("d_basis",d.gBasis),"Theorie/Patho + interprofessionelle Schwerpunkte – 1 Eintrag je Zeile.")}
+      ${field("ATA-Schwerpunkte",ta("d_ata",d.gAta),"1 Eintrag je Zeile")}
+      ${field("OTA-Schwerpunkte",ta("d_ota",d.gOta),"1 Eintrag je Zeile")}
+     </div></details>
+     <details class="acc"><summary>Leitfragen & Transfer</summary><div class="acc-in">
+      ${field("Leitfragen (1 je Zeile)",ta("d_leit",d.leitText))}
+      ${field("Anbindung an den Stundenplan",ta("d_transfer",d.transfer))}
+     </div></details>`:""}  `;
+  }else if(b.type==="train"){
+    const d=b.dossier&&b.dossier.kind==="train"?b.dossier:(b.dossier=emptyTrainDoss());
+    dossierHtml=`<details class="acc" open><summary>Dossier · Fortbildung</summary><div class="acc-in">
+      ${field("Kopfzeile / Meta",ta("d_meta",d.metaText))}
+      ${field("Inhalt der Einheit",ta("d_desc",d.descText))}
+      ${field("Lernziele (1 je Zeile)",ta("d_lz",d.lernzieleText))}
+      ${field("Bezug / Rechtsgrundlage (1 je Zeile)",ta("d_bz",d.bezugText))}
+      ${field("Methodik & Sozialform (1 je Zeile)",ta("d_md",d.methodikText))}
+      ${field("Bezug zur Digitalisierung (1 je Zeile)",ta("d_di",d.digiText))}
+     </div></details>`;
+  }
+  insp.innerHTML=`<div class="insp-head"><div class="k">${esc(c.saal)} · Block</div><div class="ti">${esc(b.title)||"(ohne Titel)"}</div></div><div class="insp-body">
+    ${field("Art",`<select id="b_type">${typeOpts}</select>`)}
+    ${field("Status",`<select id="b_status">${statusOpts}</select>`)}
+    ${field("Zeit",`<div class="row">${timePicker("b_start",b.start)}${timePicker("b_end",b.end)}</div>`)}
+    ${field("Titel",txt("b_title",b.title||""))}
+    ${field("Untertitel / Patient / Notiz",txt("b_sub",b.sub||""),"Auch Routine-OPs: kurze Patienteninfo, z. B. „♀ · 71 J. · ASA III · 160/72 · Diabetes\"")}
+    ${(b.type==="case"||b.type==="train")?field("Kennzeichnung (Eyebrow)",txt("b_eyebrow",b.eyebrow||"")):""}
+    <div class="insp-actions"><button class="btn sm" id="b_cancel">⊘ Absagen</button><button class="btn sm" id="b_unplan">⚡ Außerplanmäßig</button><button class="btn sm" id="b_dup">⧉ Duplizieren</button><button class="btn sm danger" id="b_del">Fall löschen</button></div>
+    ${dossierHtml}</div>`;
+  const upd=()=>{save();renderBoard();};
+  $("#b_type").onchange=e=>{b.type=e.target.value;
+    if((b.type==="case"||b.type==="routine")&&(!b.dossier||b.dossier.kind!=="case"))b.dossier=emptyCaseDoss();
+    if(b.type==="train"&&(!b.dossier||b.dossier.kind!=="train"))b.dossier=emptyTrainDoss();
+    if(b.type==="turn"){const sm=toMin(b.start);b.end=fromMin(sm+20);}
+    upd();renderInspector();};
+  $("#b_status").onchange=e=>{b.status=e.target.value;upd();};
+  bindTimePicker("b_start",v=>{b.start=v;upd();});
+  bindTimePicker("b_end",v=>{b.end=v;upd();});
+  $("#b_title").oninput=e=>{b.title=e.target.value;upd();};
+  $("#b_sub").oninput=e=>{b.sub=e.target.value;upd();};
+  if($("#b_eyebrow"))$("#b_eyebrow").oninput=e=>{b.eyebrow=e.target.value;upd();};
+  $("#b_cancel").onclick=()=>{b.status=b.status==="cancelled"?"planned":"cancelled";upd();renderInspector();};
+  $("#b_unplan").onclick=()=>{b.status=b.status==="unplanned"?"planned":"unplanned";upd();renderInspector();};
+  $("#b_dup").onclick=()=>{const copy=JSON.parse(JSON.stringify(b));copy.id=uid();copy.status="unplanned";const i=c.blocks.indexOf(b);c.blocks.splice(i+1,0,copy);state.selBlockId=copy.id;upd();renderInspector();};
+  $("#b_del").onclick=()=>{if(confirm("Block löschen?")){c.blocks=c.blocks.filter(x=>x.id!==b.id);state.selBlockId=null;upd();renderInspector();}};
+  const bindD=(id,key)=>{const e=$("#"+id);if(e)e.oninput=ev=>{b.dossier[key]=ev.target.value;save();};};
+  if(b.type==="case")["d_meta:metaText","d_premed:premedText","d_zugang:zugangText","d_fall:fallText","d_basis:gBasis","d_ata:gAta","d_ota:gOta","d_leit:leitText","d_transfer:transfer"].forEach(s=>{const[i,k]=s.split(":");bindD(i,k);});
+  if(b.type==="routine")["d_meta:metaText","d_premed:premedText","d_zugang:zugangText","d_fall:fallText"].forEach(s=>{const[i,k]=s.split(":");bindD(i,k);});
+  if(b.type==="train")["d_meta:metaText","d_desc:descText","d_lz:lernzieleText","d_bz:bezugText","d_md:methodikText","d_di:digiText"].forEach(s=>{const[i,k]=s.split(":");bindD(i,k);});
+}
+
+/* ===== Actions ===== */
+function addBlock(colId){const p=activePlan();const c=p.columns.find(x=>x.id===colId);if(!c)return;let sm=toMin(p.dayStart);if(c.blocks.length){const last=c.blocks.reduce((a,b)=>toMin(b.end)>toMin(a.end)?b:a);sm=toMin(last.end);}const b={id:uid(),type:"case",status:"planned",start:fromMin(sm),end:fromMin(sm+90),eyebrow:"Lehrfall",title:"Neuer Lehrfall",sub:"",dossier:emptyCaseDoss()};c.blocks.push(b);state.selColId=null;state.selBlockId=b.id;save();renderBoard();renderInspector();}
+function addColumn(){const p=activePlan();p.columns.push({id:uid(),saal:"Saal "+(p.columns.length+1),fach:"Neues Fachgebiet",accent:PALETTE[p.columns.length%PALETTE.length],hidden:false,blocks:[]});save();renderBoard();renderSaalbar();}
+function newPlan(){const pid=uid();state.plans[pid]={id:pid,title:"Neuer Tagesplan",date:new Date().toLocaleDateString("de-DE"),dayStart:"07:00",dayEnd:"17:00",columns:[{id:uid(),saal:"Saal 1",fach:"Fachgebiet",accent:PALETTE[0],hidden:false,blocks:[]}]};state.activePlanId=pid;state.selBlockId=null;state.selColId=null;const t=prompt("Titel des neuen Plans:","Neuer Tagesplan");if(t)state.plans[pid].title=t;save();renderAll();}
+function dupPlan(){const src=activePlan();const copy=JSON.parse(JSON.stringify(src));copy.id=uid();copy.title=src.title+" (Kopie)";copy.columns.forEach(c=>{c.id=uid();c.blocks.forEach(b=>b.id=uid());});state.plans[copy.id]=copy;state.activePlanId=copy.id;state.selBlockId=null;state.selColId=null;save();renderAll();}
+function delPlan(){if(Object.keys(state.plans).length<=1){alert("Der letzte Plan kann nicht gelöscht werden.");return;}if(!confirm("Plan „\"+activePlan().title+"" löschen?"))return;delete state.plans[state.activePlanId];state.activePlanId=Object.keys(state.plans)[0];state.selBlockId=null;state.selColId=null;save();renderAll();}
+function renamePlan(){const p=activePlan();const t=prompt("Plan-Titel:",p.title);if(t!==null)p.title=t;const d=prompt("Datum / Bezeichnung:",p.date);if(d!==null)p.date=d;save();renderToolbar();renderPlanMeta();}
+
+function exportJSON(){const data=JSON.stringify({plans:state.plans,activePlanId:state.activePlanId},null,2);const blob=new Blob([data],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(activePlan().title||"op-plan").replace(/[^\w\-]+/g,"_")+".json";document.body.appendChild(a);a.click();a.remove();}
+$("#importFile").addEventListener("change",ev=>{const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d&&d.plans){state.plans=d.plans;state.activePlanId=d.activePlanId&&d.plans[d.activePlanId]?d.activePlanId:Object.keys(d.plans)[0];state.selBlockId=null;state.selColId=null;save();renderAll();}else alert("Keine gültigen Pläne in der Datei.");}catch(e){alert("Konnte JSON nicht lesen: "+e.message);}};r.readAsText(f);ev.target.value="";});
+
+/* ===== Dossier modal ===== */
+const overlay=$("#overlay"),modal=$("#modal");
+function listHtml(txtVal,col){const it=linesArr(txtVal);if(!it.length)return `<ul style="--pc:${col}"><li style="color:var(--ink-faint)">— noch keine Einträge —</li></ul>`;return `<ul style="--pc:${col}">${it.map(x=>`<li>${x}</li>`).join("")}</ul>`;}
+function openDossier(b,c){
+  const d=b.dossier||{};modal.style.setProperty("--accent",c.accent);modal.style.setProperty("--accent-tint",tint(c.accent));
+  const metaLines=linesArr(d.metaText||"");let inner="";
+  if(b.type==="case"||b.type==="routine"){
+    /* patient card + vitals */
+    const metaSrc=d.metaText||(b.sub||"");
+    const patCard=renderPatientCard(metaSrc,b.title);
+    const vitals=parseVitals(d.premedText||"");
+    const premed=parseKV(d.premedText||"").map(sub=>`<div class="premed-sub">${esc(sub.t)}</div><div class="kv">${sub.r.map(r=>`<div class="kv-row"><dt>${esc(r[0])}</dt><dd>${r[1]}</dd></div>`).join("")}</div>`).join("");
+    const fallSecs=parseSecs(d.fallText||"").map(s=>`<div class="fall-sec"><h4>${esc(s.h)}</h4>${s.p.map(p=>`<p>${p}</p>`).join("")}</div>`).join("");
+    const leit=linesArr(d.leitText||"");
+    const hasTeaching=b.type==="case"&&(d.gBasis||d.gAta||d.gOta||leit.length||d.transfer);
+    inner=`
+      ${patCard}
+      ${vitals.length?`<div class="premed"><div class="lbl">▸ Vitalzeichen</div>${vitalGrid(vitals)}</div>`:""}
+      ${renderZugang(d.zugangText||"")}
+      ${premed?`<div class="premed"><div class="lbl">▸ Prämedikationsvisite · Kurzübersicht</div>${premed}</div>`:""}
+      ${fallSecs?`<details class="fall-acc"><summary><span class="sm-l"><b>Fallhistorie</b><small>Krankheitsgeschichte · Krankenhausverlauf · Sozialanamnese</small></span></summary><div class="fall">${fallSecs}</div></details>`:""}
+      ${hasTeaching?`<div class="sect-lbl">Anknüpfungspunkte für den Unterricht</div>
+      <div class="apt">
+        <div class="tab-btns" id="aptBtns"><button data-t="basis" class="on">Basis</button><button data-t="ata">ATA</button><button data-t="ota">OTA</button></div>
+        <div class="tab-pan" data-p="basis" style="--pc:#15524F"><div class="ph">Basis · Grundlagen & interprofessionell</div>${listHtml(d.gBasis||"","#15524F")}</div>
+        <div class="tab-pan" data-p="ata" hidden style="--pc:#2E6FA6"><div class="ph">ATA · Anästhesie</div>${listHtml(d.gAta||"","#2E6FA6")}</div>
+        <div class="tab-pan" data-p="ota" hidden style="--pc:#5E8C5A"><div class="ph">OTA · OP / Instrumentation</div>${listHtml(d.gOta||"","#5E8C5A")}</div>
+      </div>
+      ${(leit.length||d.transfer)?`<div class="leit"><div class="lbl">Leitfragen / Transferimpulse</div><ol>${leit.map(q=>`<li>${q}</li>`).join("")}</ol>${d.transfer?`<div class="transfer"><b>Anbindung an den Stundenplan:</b> ${esc(d.transfer)}</div>`:""}</div>`:""}`:""}`;
+  }else{
+    const desc=parseSecs(d.descText||"");const descHtml=desc.length?desc.map(s=>(s.h?`<div class="premed-sub">${esc(s.h)}</div>`:"")+s.p.map(p=>`<p>${p}</p>`).join("")).join(""):linesArr(d.descText||"").map(p=>`<p>${p}</p>`).join("");
+    const grp=(name,t,col)=>{const it=linesArr(t||"");if(!it.length)return"";return `<div class="tab-pan" style="--pc:${col};margin-bottom:10px"><div class="ph" style="color:${col}">${name}</div><ul style="--pc:${col}">${it.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;};
+    const digi=linesArr(d.digiText||"");
+    inner=`${descHtml?`<div class="story"><div class="lbl">▸ Inhalt der Einheit</div>${descHtml}</div>`:""}
+      <div class="sect-lbl">Aufbau der Fortbildungseinheit</div>
+      ${grp("Lernziele",d.lernzieleText,"#15524F")}${grp("Bezug zum Lernfeld / Rechtsgrundlage",d.bezugText,"#2E6FA6")}${grp("Methodik & Sozialform",d.methodikText,"#B9892A")}
+      ${digi.length?`<div class="leit"><div class="lbl">Bezug zur Digitalisierung der Berufswelt</div><ol>${digi.map(q=>`<li>${q}</li>`).join("")}</ol></div>`:""}`;
+  }
+  modal.innerHTML=`<div class="m-head"><button class="close" id="closeBtn" aria-label="Schließen">&times;</button>
+    <div class="saal2">${esc(c.saal)} · ${esc(c.fach)}</div><div class="m-proc">${esc(b.title)}</div>
+    <div class="m-meta">${metaLines.map(m=>`<span>${esc(m)}</span>`).join("")}<span>${b.start}–${b.end}</span></div></div>
+    <div class="m-body">${inner||'<p style="color:var(--ink-faint)">Noch kein Inhalt – im Bearbeiten-Modus ausfüllen.</p>'}</div>`;
+  $("#closeBtn").onclick=closeDossier;
+  const btns=modal.querySelector("#aptBtns");
+  if(btns)btns.querySelectorAll("button").forEach(btn=>btn.onclick=()=>{btns.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===btn));modal.querySelectorAll(".apt .tab-pan").forEach(p=>{p.hidden=p.dataset.p!==btn.dataset.t;});});
+  overlay.classList.add("open");document.body.style.overflow="hidden";
+}
+function closeDossier(){overlay.classList.remove("open");document.body.style.overflow="";}
+overlay.addEventListener("click",e=>{if(e.target===overlay)closeDossier();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&overlay.classList.contains("open"))closeDossier();});
+
+/* ===== init ===== */
+function renderAll(){document.body.dataset.mode=state.mode;renderToolbar();renderPlanMeta();renderSaalbar();renderHint();renderBoard();renderInspector();}
+(async function init(){const stored=await loadStored();if(stored){state.plans=stored.plans;state.activePlanId=stored.activePlanId&&stored.plans[stored.activePlanId]?stored.activePlanId:Object.keys(stored.plans)[0];state.flags=stored.flags||{};}else{state.plans={};installPresets(true);state.activePlanId="preset_y2";state.flags={presetsV4:true};}
+  if(!state.flags)state.flags={};
+  if(!state.flags.presetsV4){installPresets(true);state.flags.presetsV4=true;if(!state.plans[state.activePlanId])state.activePlanId="preset_y2";save();}
+  renderAll();setSaveInd("Bereit");})();
+})();
+</script>
+</body>
+</html>
